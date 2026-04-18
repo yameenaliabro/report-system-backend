@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Profile</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .profile-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Profile Header */
+    .profile-header {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      border: 3px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .profile-info {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .profile-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.375rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .role-badge.admin {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+
+    .profile-location {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .profile-bio {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+
+    .profile-meta {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .profile-actions {
+      display: flex;
+      gap: 0.75rem;
+      align-self: flex-start;
+      flex-shrink: 0;
+    }
+
+    /* Stats Grid */
+    .profile-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .profile-stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    .profile-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 0.25rem;
+    }
+
+    .profile-stat-label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Two Column Layout */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .profile-main {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .profile-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .section-card-header {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Trust Score */
+    .trust-score-display {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .trust-circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .trust-circle svg {
+      width: 100px;
+      height: 100px;
+      transform: rotate(-90deg);
+    }
+
+    .trust-circle-bg {
+      fill: none;
+      stroke: var(--color-border);
+      stroke-width: 8;
+    }
+
+    .trust-circle-fill {
+      fill: none;
+      stroke: var(--color-primary);
+      stroke-width: 8;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.8s ease;
+    }
+
+    .trust-circle-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .trust-info h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .trust-info p {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    .trust-level-bar {
+      height: 6px;
+      background: var(--color-border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .trust-level-fill {
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--color-primary), #6366f1);
+      transition: width 0.8s ease;
+    }
+
+    .trust-levels {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 0.5rem;
+    }
+
+    .trust-level-label {
+      font-size: 0.6875rem;
+      color: var(--color-text-muted);
+    }
+
+    .trust-level-label.active {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    /* Skills */
+    .skills-section {
+      margin-bottom: 1rem;
+    }
+
+    .skills-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .skills-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.625rem;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .skill-tag {
+      padding: 0.375rem 0.75rem;
+      font-size: 0.8125rem;
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+
+    .skill-tag.need {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+
+    /* Badges Grid */
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 0.75rem;
+    }
+
+    .badge-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 1rem 0.5rem;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      text-align: center;
+    }
+
+    .badge-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+      font-size: 1.25rem;
+    }
+
+    .badge-name {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    /* Recent Activity */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Skeleton */
+    .skeleton-profile-header {
+      height: 140px;
+      border-radius: var(--radius-lg);
+    }
+
+    .skeleton-stat-card {
+      height: 80px;
+      border-radius: var(--radius-lg);
+    }
+
+    /* Edit Profile Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 2000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .modal-header h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition);
+    }
+
+    .modal-close:hover {
+      color: var(--color-text);
+    }
+
+    .modal-body {
+      padding: 1.5rem;
+    }
+
+    .modal-body .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .modal-body .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-body label {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--color-text-secondary);
+    }
+
+    .modal-body .form-input,
+    .modal-body textarea {
+      width: 100%;
+      padding: 0.625rem 0.875rem;
+      font-size: 0.875rem;
+      font-family: var(--font-family);
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      color: var(--color-text);
+      transition: border-color var(--transition);
+      box-sizing: border-box;
+    }
+
+    .modal-body .form-input:focus,
+    .modal-body textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+
+    .modal-body textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    /* Chip Input */
+    .chip-input-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      padding: 0.5rem;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      min-height: 42px;
+      align-items: center;
+      cursor: text;
+    }
+
+    .chip-input-wrap:focus-within {
+      border-color: var(--color-primary);
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .chip-remove {
+      background: none;
+      border: none;
+      color: var(--color-primary);
+      cursor: pointer;
+      padding: 0;
+      font-size: 1rem;
+      line-height: 1;
+      opacity: 0.7;
+    }
+
+    .chip-remove:hover {
+      opacity: 1;
+    }
+
+    .chip-input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 0.8125rem;
+      color: var(--color-text);
+      min-width: 80px;
+      flex: 1;
+      font-family: var(--font-family);
+    }
+
+    /* Avatar Selection */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 0.5rem;
+    }
+
+    .avatar-option {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: var(--color-bg);
+      border: 2px solid var(--color-border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .avatar-option:hover {
+      border-color: var(--color-primary);
+      transform: scale(1.1);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary-alpha);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3);
+    }
+
+    .modal-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+
+    .empty-state-icon {
+      margin-bottom: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    .empty-state-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .empty-state-description {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .profile-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .profile-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .profile-name {
+        justify-content: center;
+      }
+
+      .profile-location {
+        justify-content: center;
+      }
+
+      .profile-actions {
+        align-self: center;
+      }
+
+      .avatar-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .profile-stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;" onclick="window.location.href='/notifications'">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </button>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Profile Content -->
+  <main class="profile-page">
+    <div class="container">
+
+      <!-- Profile Header -->
+      <div class="profile-header fade-in" id="profileHeader">
+        <div class="skeleton skeleton-profile-header" style="width:100%;"></div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="profile-stats-grid fade-in" id="profileStats">
+        <div class="profile-stat-card">
+          <div class="profile-stat-value"><div class="skeleton skeleton-text" style="width:48px;height:28px;margin:0 auto;"></div></div>
+          <div class="profile-stat-label">Help Given</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="profile-stat-value"><div class="skeleton skeleton-text" style="width:48px;height:28px;margin:0 auto;"></div></div>
+          <div class="profile-stat-label">Help Received</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="profile-stat-value"><div class="skeleton skeleton-text" style="width:48px;height:28px;margin:0 auto;"></div></div>
+          <div class="profile-stat-label">Trust Score</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="profile-stat-value"><div class="skeleton skeleton-text" style="width:48px;height:28px;margin:0 auto;"></div></div>
+          <div class="profile-stat-label">Points</div>
+        </div>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="profile-grid">
+
+        <!-- Left Column -->
+        <div class="profile-main">
+
+          <!-- Trust Score Section -->
+          <div class="section-card" id="trustSection">
+            <div class="section-card-header">
+              <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--color-primary);"></i>
+              Trust Score
+            </div>
+            <div class="skeleton skeleton-text" style="width:100%;height:120px;"></div>
+          </div>
+
+          <!-- Skills Section -->
+          <div class="section-card" id="skillsSection">
+            <div class="section-card-header">
+              <i data-lucide="wrench" style="width:18px;height:18px;color:var(--color-primary);"></i>
+              Skills
+            </div>
+            <div class="skeleton skeleton-text" style="width:100%;height:80px;"></div>
+          </div>
+
+          <!-- Recent Activity -->
+          <div class="section-card" id="activitySection">
+            <div class="section-card-header">
+              <i data-lucide="clock" style="width:18px;height:18px;color:var(--color-text-muted);"></i>
+              Recent Activity
+            </div>
+            <div class="skeleton skeleton-text" style="width:100%;height:120px;"></div>
+          </div>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="profile-sidebar">
+
+          <!-- Badges Section -->
+          <div class="section-card" id="badgesSection">
+            <div class="section-card-header">
+              <i data-lucide="award" style="width:18px;height:18px;color:#f59e0b;"></i>
+              Badges
+            </div>
+            <div class="skeleton skeleton-text" style="width:100%;height:100px;"></div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Edit Profile</h2>
+        <button class="modal-close" id="modalClose" aria-label="Close">
+          <i data-lucide="x" style="width:20px;height:20px;"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="editName">Name</label>
+          <input type="text" class="form-input" id="editName" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label for="editBio">Bio</label>
+          <textarea class="form-input" id="editBio" placeholder="Tell us about yourself..." rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="editLocation">Location</label>
+          <input type="text" class="form-input" id="editLocation" placeholder="City, Country">
+        </div>
+        <div class="form-group">
+          <label>Can Help With</label>
+          <div class="chip-input-wrap" id="skillsChipWrap">
+            <input type="text" class="chip-input" id="skillsInput" placeholder="Type a skill and press Enter">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Needs Help With</label>
+          <div class="chip-input-wrap" id="needsChipWrap">
+            <input type="text" class="chip-input" id="needsInput" placeholder="Type a skill and press Enter">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Avatar</label>
+          <div class="avatar-grid" id="avatarGrid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveProfileBtn">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days} day${days !== 1 ? 's' : ''} ago`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 4) return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months} month${months !== 1 ? 's' : ''} ago`;
+      const years = Math.floor(days / 365);
+      return `${years} year${years !== 1 ? 's' : ''} ago`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- State ---
+    let currentUser = null;
+    let profileUser = null;
+    let isOwnProfile = false;
+
+    // Edit modal state
+    let editSkills = [];
+    let editNeeds = [];
+    let selectedAvatar = '';
+
+    const avatarOptions = ['😊', '😎', '🧑‍💻', '👨‍🔬', '👩‍🎓', '🦊', '🐱', '🐶', '🦁', '🐼', '🦄', '🐸', '🚀', '🌟', '🔥', '💡', '🎯', '🎨', '🎸', '🏆', '💎', '🌈', '⚡', '🍀'];
+
+    // --- Trust Level ---
+    function getTrustLevel(score) {
+      if (score >= 76) return 'Expert';
+      if (score >= 51) return 'Trusted';
+      if (score >= 26) return 'Rising';
+      return 'Newcomer';
+    }
+
+    function getTrustColor(score) {
+      if (score >= 76) return '#10b981';
+      if (score >= 51) return '#6366f1';
+      if (score >= 26) return '#f59e0b';
+      return '#94a3b8';
+    }
+
+    // --- Determine Profile ID ---
+    function getProfileId() {
+      const path = window.location.pathname;
+      const match = path.match(/\/profile\/(.+)/);
+      return match ? match[1] : null;
+    }
+
+    // --- Render Profile Header ---
+    function renderProfileHeader(user) {
+      const header = document.getElementById('profileHeader');
+      const avatarContent = user.avatar || user.name?.charAt(0)?.toUpperCase() || '?';
+      const isEmoji = user.avatar && /\p{Emoji}/u.test(user.avatar);
+
+      header.innerHTML = `
+        <div class="profile-avatar" style="${isEmoji ? '' : 'color:var(--color-primary);font-weight:700;'}">
+          ${avatarContent}
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">
+            ${escapeHtml(user.name || 'Anonymous')}
+            <span class="role-badge${user.isAdmin ? ' admin' : ''}">${user.isAdmin ? 'Admin' : (user.role || 'Member')}</span>
+          </div>
+          ${user.location ? `
+            <div class="profile-location">
+              <i data-lucide="map-pin" style="width:14px;height:14px;"></i>
+              ${escapeHtml(user.location)}
+            </div>
+          ` : ''}
+          ${user.bio ? `<p class="profile-bio">${escapeHtml(user.bio)}</p>` : ''}
+          <div class="profile-meta">
+            <i data-lucide="calendar" style="width:14px;height:14px;"></i>
+            Member since ${formatDate(user.createdAt || user.joinedAt || new Date())}
+          </div>
+        </div>
+        <div class="profile-actions">
+          ${isOwnProfile ? `
+            <button class="btn btn-primary btn-sm" id="editProfileBtn">
+              <i data-lucide="edit-3" style="width:16px;height:16px;"></i>
+              Edit Profile
+            </button>
+          ` : `
+            <a href="/messages?user=${user._id || user.id}" class="btn btn-primary btn-sm">
+              <i data-lucide="message-circle" style="width:16px;height:16px;"></i>
+              Message
+            </a>
+          `}
+        </div>
+      `;
+      lucide.createIcons();
+
+      // Bind edit button
+      if (isOwnProfile) {
+        const editBtn = document.getElementById('editProfileBtn');
+        if (editBtn) {
+          editBtn.addEventListener('click', openEditModal);
+        }
+      }
+    }
+
+    // --- Render Stats ---
+    function renderStats(user) {
+      const stats = document.getElementById('profileStats');
+      stats.innerHTML = `
+        <div class="profile-stat-card">
+          <div class="profile-stat-value">${user.helpGiven ?? user.stats?.helpGiven ?? 0}</div>
+          <div class="profile-stat-label">Help Given</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="profile-stat-value">${user.helpReceived ?? user.stats?.helpReceived ?? 0}</div>
+          <div class="profile-stat-label">Help Received</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="profile-stat-value">${user.trustScore ?? user.stats?.trustScore ?? 0}</div>
+          <div class="profile-stat-label">Trust Score</div>
+        </div>
+        <div class="profile-stat-card">
+          <div class="profile-stat-value">${user.points ?? user.stats?.points ?? 0}</div>
+          <div class="profile-stat-label">Points</div>
+        </div>
+      `;
+    }
+
+    // --- Render Trust Score ---
+    function renderTrustScore(user) {
+      const section = document.getElementById('trustSection');
+      const score = user.trustScore ?? user.stats?.trustScore ?? 0;
+      const level = getTrustLevel(score);
+      const color = getTrustColor(score);
+      const circumference = 2 * Math.PI * 42;
+      const offset = circumference - (score / 100) * circumference;
+
+      section.innerHTML = `
+        <div class="section-card-header">
+          <i data-lucide="shield-check" style="width:18px;height:18px;color:var(--color-primary);"></i>
+          Trust Score
+        </div>
+        <div class="trust-score-display">
+          <div class="trust-circle">
+            <svg viewBox="0 0 100 100">
+              <circle class="trust-circle-bg" cx="50" cy="50" r="42"></circle>
+              <circle class="trust-circle-fill" cx="50" cy="50" r="42"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${offset}"
+                style="stroke:${color};"></circle>
+            </svg>
+            <div class="trust-circle-text" style="color:${color};">${score}</div>
+          </div>
+          <div class="trust-info">
+            <h3 style="color:${color};">${level}</h3>
+            <p>Trust level based on community interactions, completed requests, and peer reviews.</p>
+          </div>
+        </div>
+        <div class="trust-level-bar">
+          <div class="trust-level-fill" style="width:${score}%;background:${color};"></div>
+        </div>
+        <div class="trust-levels">
+          <span class="trust-level-label${score <= 25 ? ' active' : ''}">Newcomer</span>
+          <span class="trust-level-label${score > 25 && score <= 50 ? ' active' : ''}">Rising</span>
+          <span class="trust-level-label${score > 50 && score <= 75 ? ' active' : ''}">Trusted</span>
+          <span class="trust-level-label${score > 75 ? ' active' : ''}">Expert</span>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Render Skills ---
+    function renderSkills(user) {
+      const section = document.getElementById('skillsSection');
+      const skills = user.skills || user.canHelpWith || [];
+      const needs = user.needsHelpWith || [];
+
+      section.innerHTML = `
+        <div class="section-card-header">
+          <i data-lucide="wrench" style="width:18px;height:18px;color:var(--color-primary);"></i>
+          Skills
+        </div>
+        <div class="skills-section">
+          <div class="skills-label">Can Help With</div>
+          <div class="skill-tags">
+            ${skills.length > 0
+              ? skills.map(s => `<span class="skill-tag">${escapeHtml(s)}</span>`).join('')
+              : '<span style="font-size:0.8125rem;color:var(--color-text-muted);">No skills added yet</span>'
+            }
+          </div>
+        </div>
+        <div class="skills-section">
+          <div class="skills-label">Needs Help With</div>
+          <div class="skill-tags">
+            ${needs.length > 0
+              ? needs.map(s => `<span class="skill-tag need">${escapeHtml(s)}</span>`).join('')
+              : '<span style="font-size:0.8125rem;color:var(--color-text-muted);">Nothing listed</span>'
+            }
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Render Badges ---
+    function renderBadges(user) {
+      const section = document.getElementById('badgesSection');
+      const badges = user.badges || [];
+
+      const badgeIcons = {
+        'first-help': '🤝',
+        'helper': '💪',
+        'trusted': '🛡️',
+        'expert': '🏆',
+        'mentor': '🎓',
+        'streak': '🔥',
+        'rising-star': '⭐',
+        'community': '🌍'
+      };
+
+      section.innerHTML = `
+        <div class="section-card-header">
+          <i data-lucide="award" style="width:18px;height:18px;color:#f59e0b;"></i>
+          Badges
+        </div>
+        ${badges.length > 0 ? `
+          <div class="badges-grid">
+            ${badges.map(b => {
+              const label = typeof b === 'string' ? b : (b.name || b.type || 'Badge');
+              const key = typeof b === 'string' ? b.toLowerCase().replace(/\s+/g, '-') : (b.type || '');
+              const icon = typeof b === 'string' ? '🏅' : (badgeIcons[b.type] || b.icon || '🏅');
+              return `
+              <div class="badge-item">
+                <div class="badge-icon">${badgeIcons[key] || icon}</div>
+                <div class="badge-name">${escapeHtml(label)}</div>
+              </div>
+            `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <i data-lucide="award" style="width:40px;height:40px;"></i>
+            </div>
+            <h3 class="empty-state-title">No badges yet</h3>
+            <p class="empty-state-description">Earn badges by helping others and being active in the community.</p>
+          </div>
+        `}
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Render Recent Activity ---
+    function renderActivity(requests) {
+      const section = document.getElementById('activitySection');
+
+      section.innerHTML = `
+        <div class="section-card-header">
+          <i data-lucide="clock" style="width:18px;height:18px;color:var(--color-text-muted);"></i>
+          Recent Activity
+        </div>
+        ${requests.length > 0 ? `
+          <div class="activity-list">
+            ${requests.map(req => `
+              <div class="request-card" onclick="window.location.href='/request/${req._id || req.id}'" style="cursor:pointer;">
+                <div class="request-meta">
+                  <span class="tag tag-sm">${escapeHtml(req.category || 'General')}</span>
+                  <span class="badge badge-${req.status === 'solved' ? 'success' : req.status === 'in-progress' ? 'warning' : 'primary'}">${escapeHtml(req.status || 'open')}</span>
+                  <span class="request-time">${timeAgo(req.createdAt)}</span>
+                </div>
+                <h3 class="request-title">${escapeHtml(req.title || 'Untitled')}</h3>
+                <p class="request-description">${escapeHtml((req.description || '').substring(0, 120))}${(req.description || '').length > 120 ? '...' : ''}</p>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <i data-lucide="inbox" style="width:40px;height:40px;"></i>
+            </div>
+            <h3 class="empty-state-title">No activity yet</h3>
+            <p class="empty-state-description">Requests and activity will appear here.</p>
+          </div>
+        `}
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Edit Modal ---
+    function openEditModal() {
+      const modal = document.getElementById('editModal');
+      document.getElementById('editName').value = profileUser.name || '';
+      document.getElementById('editBio').value = profileUser.bio || '';
+      document.getElementById('editLocation').value = profileUser.location || '';
+
+      editSkills = [...(profileUser.skills || profileUser.canHelpWith || [])];
+      editNeeds = [...(profileUser.needsHelpWith || [])];
+      selectedAvatar = profileUser.avatar || '';
+
+      renderChips('skillsChipWrap', 'skillsInput', editSkills);
+      renderChips('needsChipWrap', 'needsInput', editNeeds);
+      renderAvatarGrid();
+
+      modal.classList.add('active');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('active');
+    }
+
+    document.getElementById('modalClose').addEventListener('click', closeEditModal);
+    document.getElementById('modalCancelBtn').addEventListener('click', closeEditModal);
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeEditModal();
+    });
+
+    // --- Chip Input ---
+    function renderChips(wrapId, inputId, items) {
+      const wrap = document.getElementById(wrapId);
+      const input = document.getElementById(inputId);
+
+      // Clear existing chips (keep the input)
+      wrap.querySelectorAll('.chip').forEach(c => c.remove());
+
+      items.forEach((item, index) => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.innerHTML = `${escapeHtml(item)}<button class="chip-remove" data-index="${index}">&times;</button>`;
+        wrap.insertBefore(chip, input);
+      });
+
+      // Rebind remove buttons
+      wrap.querySelectorAll('.chip-remove').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.target.dataset.index);
+          items.splice(idx, 1);
+          renderChips(wrapId, inputId, items);
+        });
+      });
+    }
+
+    // Chip input key handler
+    document.getElementById('skillsInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        e.preventDefault();
+        editSkills.push(e.target.value.trim());
+        e.target.value = '';
+        renderChips('skillsChipWrap', 'skillsInput', editSkills);
+      }
+    });
+
+    document.getElementById('needsInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        e.preventDefault();
+        editNeeds.push(e.target.value.trim());
+        e.target.value = '';
+        renderChips('needsChipWrap', 'needsInput', editNeeds);
+      }
+    });
+
+    // --- Avatar Grid ---
+    function renderAvatarGrid() {
+      const grid = document.getElementById('avatarGrid');
+      grid.innerHTML = avatarOptions.map(emoji => `
+        <div class="avatar-option${emoji === selectedAvatar ? ' selected' : ''}" data-emoji="${emoji}">${emoji}</div>
+      `).join('');
+
+      grid.querySelectorAll('.avatar-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+          grid.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          selectedAvatar = opt.dataset.emoji;
+        });
+      });
+    }
+
+    // --- Save Profile ---
+    document.getElementById('saveProfileBtn').addEventListener('click', async () => {
+      const saveBtn = document.getElementById('saveProfileBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        const payload = {
+          name: document.getElementById('editName').value.trim(),
+          bio: document.getElementById('editBio').value.trim(),
+          location: document.getElementById('editLocation').value.trim(),
+          skills: editSkills,
+          canHelpWith: editSkills,
+          needsHelpWith: editNeeds,
+          avatar: selectedAvatar
+        };
+
+        const data = await apiFetch('/api/users/profile', {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+
+        profileUser = { ...profileUser, ...payload, ...(data.user || data) };
+        renderProfileHeader(profileUser);
+        renderStats(profileUser);
+        renderTrustScore(profileUser);
+        renderSkills(profileUser);
+        renderBadges(profileUser);
+
+        // Update nav avatar
+        if (selectedAvatar) {
+          const navAv = document.getElementById('navAvatar');
+          navAv.innerHTML = '';
+          navAv.textContent = selectedAvatar;
+          navAv.style.fontSize = '1.25rem';
+        }
+
+        closeEditModal();
+        showToast('Profile updated successfully!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to update profile', 'error');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save Changes';
+      }
+    });
+
+    // --- Load Profile ---
+    async function loadProfile() {
+      try {
+        // Get logged-in user
+        const meData = await apiFetch('/api/auth/me');
+        currentUser = meData.user || meData;
+
+        // Update nav avatar
+        if (currentUser.avatar) {
+          const navAv = document.getElementById('navAvatar');
+          navAv.innerHTML = '';
+          navAv.textContent = currentUser.avatar;
+          navAv.style.fontSize = '1.25rem';
+        }
+
+        // Determine which profile to load
+        const profileId = getProfileId();
+        if (profileId && profileId !== (currentUser._id || currentUser.id)) {
+          // Viewing someone else's profile
+          isOwnProfile = false;
+          const userData = await apiFetch(`/api/users/${profileId}`);
+          profileUser = userData.user || userData;
+        } else {
+          // Viewing own profile
+          isOwnProfile = true;
+          profileUser = currentUser;
+        }
+
+        const userId = profileUser._id || profileUser.id;
+
+        // Render all sections
+        renderProfileHeader(profileUser);
+        renderStats(profileUser);
+        renderTrustScore(profileUser);
+        renderSkills(profileUser);
+        renderBadges(profileUser);
+
+        // Load user's requests
+        try {
+          const reqData = await apiFetch(`/api/requests?author=${userId}&limit=5&sort=newest`);
+          const requests = reqData.requests || reqData || [];
+          renderActivity(requests);
+        } catch (err) {
+          renderActivity([]);
+        }
+
+      } catch (err) {
+        showToast('Failed to load profile', 'error');
+      }
+    }
+
+    // --- Initialize ---
+    loadProfile();
+  </script>
+
+</body>
+</html>

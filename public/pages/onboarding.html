@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Onboarding</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .onboarding-layout {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 1.5rem 3rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .onboarding-layout::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 40%, rgba(99, 102, 241, 0.1) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 60% at 80% 30%, rgba(14, 165, 233, 0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .onboarding-card {
+      position: relative;
+      z-index: 1;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      width: 100%;
+      max-width: 620px;
+      padding: 2.5rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-bottom: 2rem;
+    }
+
+    .progress-steps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .progress-step {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .progress-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      background: var(--color-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      transition: all 0.3s ease;
+    }
+
+    .progress-dot.active {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    .progress-dot.completed {
+      border-color: var(--color-success);
+      background: var(--color-success);
+      color: #fff;
+    }
+
+    .progress-line {
+      width: 60px;
+      height: 2px;
+      background: var(--color-border);
+      transition: background 0.3s ease;
+    }
+
+    .progress-line.active {
+      background: var(--color-primary);
+    }
+
+    .progress-line.completed {
+      background: var(--color-success);
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 4px;
+      background: var(--color-border);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+      border-radius: 9999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Step Content */
+    .onboarding-step {
+      display: none;
+      animation: stepFadeIn 0.35s ease forwards;
+    }
+
+    .onboarding-step.active {
+      display: block;
+    }
+
+    @keyframes stepFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .step-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .step-header p {
+      color: var(--color-text-secondary);
+      font-size: 0.9375rem;
+    }
+
+    /* Avatar Selection */
+    .avatar-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .avatar-option {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 2px solid var(--color-border);
+      background: var(--color-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .avatar-option:hover {
+      border-color: var(--color-primary);
+      transform: scale(1.08);
+    }
+
+    .avatar-option.selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary-alpha);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      transform: scale(1.1);
+    }
+
+    /* Skill Chips */
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-text);
+    }
+
+    .chip.selected {
+      border-color: var(--color-primary);
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+    }
+
+    .chip .chip-remove {
+      display: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      align-items: center;
+      justify-content: center;
+      font-size: 0.625rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .chip.custom .chip-remove {
+      display: inline-flex;
+    }
+
+    /* Custom Skill Input */
+    .add-skill-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .add-skill-row .form-input {
+      flex: 1;
+    }
+
+    /* AI Suggestion */
+    .ai-suggestion {
+      background: rgba(99, 102, 241, 0.06);
+      border: 1px solid rgba(99, 102, 241, 0.15);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .ai-suggestion-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--color-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .ai-suggestion-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    .ai-suggestion-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      border: 1px dashed rgba(99, 102, 241, 0.4);
+      background: transparent;
+      color: var(--color-primary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ai-suggestion-chip:hover {
+      background: var(--color-primary-alpha);
+      border-style: solid;
+    }
+
+    /* Navigation Buttons */
+    .step-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .step-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .skip-link {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: color var(--transition);
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+    }
+
+    .skip-link:hover {
+      color: var(--color-text-secondary);
+    }
+
+    @media (max-width: 640px) {
+      .onboarding-card {
+        padding: 1.5rem;
+      }
+
+      .progress-line {
+        width: 36px;
+      }
+
+      .avatar-option {
+        width: 54px;
+        height: 54px;
+        font-size: 1.5rem;
+      }
+
+      .step-header h2 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </button>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <a href="/settings" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="settings" style="width:16px;height:16px;"></i> Settings
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Onboarding Layout -->
+  <main class="onboarding-layout">
+    <div class="onboarding-card">
+
+      <!-- Progress Indicator -->
+      <div class="progress-container">
+        <div class="progress-steps">
+          <div class="progress-step">
+            <div class="progress-dot active" data-step="1">1</div>
+          </div>
+          <div class="progress-line" id="progressLine1"></div>
+          <div class="progress-step">
+            <div class="progress-dot" data-step="2">2</div>
+          </div>
+          <div class="progress-line" id="progressLine2"></div>
+          <div class="progress-step">
+            <div class="progress-dot" data-step="3">3</div>
+          </div>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="progressBarFill" style="width: 33.33%;"></div>
+        </div>
+      </div>
+
+      <!-- Step 1: Tell us about yourself -->
+      <div class="onboarding-step active" id="step1">
+        <div class="step-header">
+          <h2>Tell us about yourself</h2>
+          <p>Help the community get to know you better</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Choose your avatar</label>
+          <div class="avatar-grid" id="avatarGrid">
+            <div class="avatar-option" data-avatar="avatar-dev-m" title="Developer">&#x1F468;&#x200D;&#x1F4BB;</div>
+            <div class="avatar-option" data-avatar="avatar-dev-f" title="Developer">&#x1F469;&#x200D;&#x1F4BB;</div>
+            <div class="avatar-option" data-avatar="avatar-student" title="Student">&#x1F9D1;&#x200D;&#x1F393;</div>
+            <div class="avatar-option" data-avatar="avatar-teacher" title="Teacher">&#x1F468;&#x200D;&#x1F3EB;</div>
+            <div class="avatar-option" data-avatar="avatar-scientist" title="Scientist">&#x1F469;&#x200D;&#x1F52C;</div>
+            <div class="avatar-option" data-avatar="avatar-professional" title="Professional">&#x1F9D1;&#x200D;&#x1F4BC;</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="bioInput" class="form-label">
+            <i data-lucide="file-text" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i>
+            Bio
+          </label>
+          <textarea
+            id="bioInput"
+            class="form-input"
+            style="resize:vertical;min-height:90px;"
+            placeholder="Tell us a bit about yourself, your interests, and what drives you..."
+            maxlength="300"
+          ></textarea>
+          <span class="form-hint"><span id="bioCharCount">0</span>/300 characters</span>
+        </div>
+
+        <div class="form-group">
+          <label for="locationInput" class="form-label">
+            <i data-lucide="map-pin" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i>
+            Location
+          </label>
+          <input
+            type="text"
+            id="locationInput"
+            class="form-input"
+            placeholder="e.g., San Francisco, CA"
+          >
+        </div>
+
+        <div class="step-actions">
+          <div></div>
+          <div class="step-actions-right">
+            <button type="button" class="skip-link" id="skipBtn1">Skip for now</button>
+            <button type="button" class="btn btn-primary" id="nextBtn1">
+              Next
+              <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: What can you help with? -->
+      <div class="onboarding-step" id="step2">
+        <div class="step-header">
+          <h2>What can you help with?</h2>
+          <p>Select the skills you're confident in sharing with others</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Your skills</label>
+          <div class="chip-grid" id="skillChips">
+            <div class="chip" data-skill="JavaScript">JavaScript</div>
+            <div class="chip" data-skill="Python">Python</div>
+            <div class="chip" data-skill="React">React</div>
+            <div class="chip" data-skill="Node.js">Node.js</div>
+            <div class="chip" data-skill="HTML/CSS">HTML/CSS</div>
+            <div class="chip" data-skill="Java">Java</div>
+            <div class="chip" data-skill="C++">C++</div>
+            <div class="chip" data-skill="Data Science">Data Science</div>
+            <div class="chip" data-skill="Machine Learning">Machine Learning</div>
+            <div class="chip" data-skill="UI/UX Design">UI/UX Design</div>
+            <div class="chip" data-skill="DevOps">DevOps</div>
+            <div class="chip" data-skill="Cloud">Cloud</div>
+            <div class="chip" data-skill="Mobile Dev">Mobile Dev</div>
+            <div class="chip" data-skill="Database">Database</div>
+            <div class="chip" data-skill="Cybersecurity">Cybersecurity</div>
+            <div class="chip" data-skill="Blockchain">Blockchain</div>
+            <div class="chip" data-skill="Project Management">Project Management</div>
+            <div class="chip" data-skill="Technical Writing">Technical Writing</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="customSkillInput" class="form-label">Add custom skill</label>
+          <div class="add-skill-row">
+            <input
+              type="text"
+              id="customSkillInput"
+              class="form-input"
+              placeholder="Type a skill and press Add"
+              maxlength="50"
+            >
+            <button type="button" class="btn btn-secondary" id="addSkillBtn">
+              <i data-lucide="plus" style="width:16px;height:16px;"></i>
+              Add
+            </button>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-ghost" id="backBtn2">
+            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+            Back
+          </button>
+          <div class="step-actions-right">
+            <button type="button" class="skip-link" id="skipBtn2">Skip</button>
+            <button type="button" class="btn btn-primary" id="nextBtn2">
+              Next
+              <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3: Where do you need help? -->
+      <div class="onboarding-step" id="step3">
+        <div class="step-header">
+          <h2>Where do you need help?</h2>
+          <p>Select areas where you'd like to receive help from the community</p>
+        </div>
+
+        <!-- AI Suggestion -->
+        <div class="ai-suggestion" id="aiSuggestionBox" style="display:none;">
+          <div class="ai-suggestion-header">
+            <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+            Based on your skills, you might need help with:
+          </div>
+          <div class="ai-suggestion-chips" id="aiSuggestionChips"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Areas you need help with</label>
+          <div class="chip-grid" id="needChips">
+            <div class="chip" data-need="JavaScript">JavaScript</div>
+            <div class="chip" data-need="Python">Python</div>
+            <div class="chip" data-need="React">React</div>
+            <div class="chip" data-need="Node.js">Node.js</div>
+            <div class="chip" data-need="HTML/CSS">HTML/CSS</div>
+            <div class="chip" data-need="Java">Java</div>
+            <div class="chip" data-need="C++">C++</div>
+            <div class="chip" data-need="Data Science">Data Science</div>
+            <div class="chip" data-need="Machine Learning">Machine Learning</div>
+            <div class="chip" data-need="UI/UX Design">UI/UX Design</div>
+            <div class="chip" data-need="DevOps">DevOps</div>
+            <div class="chip" data-need="Cloud">Cloud</div>
+            <div class="chip" data-need="Mobile Dev">Mobile Dev</div>
+            <div class="chip" data-need="Database">Database</div>
+            <div class="chip" data-need="Cybersecurity">Cybersecurity</div>
+            <div class="chip" data-need="Blockchain">Blockchain</div>
+            <div class="chip" data-need="Project Management">Project Management</div>
+            <div class="chip" data-need="Technical Writing">Technical Writing</div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="customNeedInput" class="form-label">Add custom area</label>
+          <div class="add-skill-row">
+            <input
+              type="text"
+              id="customNeedInput"
+              class="form-input"
+              placeholder="Type an area and press Add"
+              maxlength="50"
+            >
+            <button type="button" class="btn btn-secondary" id="addNeedBtn">
+              <i data-lucide="plus" style="width:16px;height:16px;"></i>
+              Add
+            </button>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-ghost" id="backBtn3">
+            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+            Back
+          </button>
+          <div class="step-actions-right">
+            <button type="button" class="skip-link" id="skipBtn3">Skip</button>
+            <button type="button" class="btn btn-success" id="submitBtn">
+              <span class="btn-text">
+                Complete Setup
+                <i data-lucide="check" style="width:16px;height:16px;"></i>
+              </span>
+              <span class="btn-loader" hidden>
+                <i data-lucide="loader-2" class="spinner" style="width:16px;height:16px;"></i>
+                Saving...
+              </span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- State ---
+    let currentStep = 1;
+    const totalSteps = 3;
+    let selectedAvatar = '';
+    let selectedSkills = [];
+    let selectedNeeds = [];
+
+    // --- DOM References ---
+    const steps = [
+      document.getElementById('step1'),
+      document.getElementById('step2'),
+      document.getElementById('step3')
+    ];
+    const dots = document.querySelectorAll('.progress-dot');
+    const line1 = document.getElementById('progressLine1');
+    const line2 = document.getElementById('progressLine2');
+    const progressFill = document.getElementById('progressBarFill');
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Step Navigation ---
+    function goToStep(step) {
+      if (step < 1 || step > totalSteps) return;
+      currentStep = step;
+
+      // Update steps visibility
+      steps.forEach((s, i) => {
+        s.classList.remove('active');
+        if (i === currentStep - 1) {
+          s.classList.add('active');
+        }
+      });
+
+      // Update progress dots
+      dots.forEach((dot, i) => {
+        dot.classList.remove('active', 'completed');
+        const stepNum = i + 1;
+        if (stepNum < currentStep) {
+          dot.classList.add('completed');
+          dot.innerHTML = '<i data-lucide="check" style="width:16px;height:16px;"></i>';
+        } else if (stepNum === currentStep) {
+          dot.classList.add('active');
+          dot.textContent = stepNum;
+        } else {
+          dot.textContent = stepNum;
+        }
+      });
+
+      // Update progress lines
+      line1.classList.toggle('completed', currentStep > 1);
+      line1.classList.toggle('active', currentStep >= 2);
+      line2.classList.toggle('completed', currentStep > 2);
+      line2.classList.toggle('active', currentStep >= 3);
+
+      // Update progress bar
+      progressFill.style.width = `${(currentStep / totalSteps) * 100}%`;
+
+      // Show AI suggestions on step 3
+      if (currentStep === 3) {
+        showAISuggestions();
+      }
+
+      lucide.createIcons();
+    }
+
+    // --- Step 1: Avatar Selection ---
+    const avatarGrid = document.getElementById('avatarGrid');
+    avatarGrid.addEventListener('click', (e) => {
+      const option = e.target.closest('.avatar-option');
+      if (!option) return;
+      avatarGrid.querySelectorAll('.avatar-option').forEach(a => a.classList.remove('selected'));
+      option.classList.add('selected');
+      selectedAvatar = option.dataset.avatar;
+    });
+
+    // Bio character count
+    const bioInput = document.getElementById('bioInput');
+    const bioCharCount = document.getElementById('bioCharCount');
+    bioInput.addEventListener('input', () => {
+      bioCharCount.textContent = bioInput.value.length;
+    });
+
+    // --- Step 2: Skill Chips ---
+    const skillChipsContainer = document.getElementById('skillChips');
+    skillChipsContainer.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+
+      // Handle remove button on custom chips
+      if (e.target.closest('.chip-remove')) {
+        const skill = chip.dataset.skill;
+        selectedSkills = selectedSkills.filter(s => s !== skill);
+        chip.remove();
+        return;
+      }
+
+      const skill = chip.dataset.skill;
+      chip.classList.toggle('selected');
+      if (chip.classList.contains('selected')) {
+        if (!selectedSkills.includes(skill)) selectedSkills.push(skill);
+      } else {
+        selectedSkills = selectedSkills.filter(s => s !== skill);
+      }
+    });
+
+    // Add custom skill
+    const customSkillInput = document.getElementById('customSkillInput');
+    const addSkillBtn = document.getElementById('addSkillBtn');
+
+    function addCustomSkill() {
+      const value = customSkillInput.value.trim();
+      if (!value) return;
+      if (selectedSkills.includes(value)) {
+        showToast('Skill already added', 'warning');
+        return;
+      }
+
+      const chip = document.createElement('div');
+      chip.className = 'chip selected custom';
+      chip.dataset.skill = value;
+      chip.innerHTML = `${value} <span class="chip-remove">&times;</span>`;
+      skillChipsContainer.appendChild(chip);
+      selectedSkills.push(value);
+      customSkillInput.value = '';
+    }
+
+    addSkillBtn.addEventListener('click', addCustomSkill);
+    customSkillInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomSkill();
+      }
+    });
+
+    // --- Step 3: Need Chips ---
+    const needChipsContainer = document.getElementById('needChips');
+    needChipsContainer.addEventListener('click', (e) => {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+
+      if (e.target.closest('.chip-remove')) {
+        const need = chip.dataset.need;
+        selectedNeeds = selectedNeeds.filter(n => n !== need);
+        chip.remove();
+        return;
+      }
+
+      const need = chip.dataset.need;
+      chip.classList.toggle('selected');
+      if (chip.classList.contains('selected')) {
+        if (!selectedNeeds.includes(need)) selectedNeeds.push(need);
+      } else {
+        selectedNeeds = selectedNeeds.filter(n => n !== need);
+      }
+    });
+
+    // Add custom need
+    const customNeedInput = document.getElementById('customNeedInput');
+    const addNeedBtn = document.getElementById('addNeedBtn');
+
+    function addCustomNeed() {
+      const value = customNeedInput.value.trim();
+      if (!value) return;
+      if (selectedNeeds.includes(value)) {
+        showToast('Area already added', 'warning');
+        return;
+      }
+
+      const chip = document.createElement('div');
+      chip.className = 'chip selected custom';
+      chip.dataset.need = value;
+      chip.innerHTML = `${value} <span class="chip-remove">&times;</span>`;
+      needChipsContainer.appendChild(chip);
+      selectedNeeds.push(value);
+      customNeedInput.value = '';
+    }
+
+    addNeedBtn.addEventListener('click', addCustomNeed);
+    customNeedInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomNeed();
+      }
+    });
+
+    // --- AI Suggestions ---
+    function showAISuggestions() {
+      const suggestionBox = document.getElementById('aiSuggestionBox');
+      const suggestionChips = document.getElementById('aiSuggestionChips');
+
+      if (selectedSkills.length === 0) {
+        suggestionBox.style.display = 'none';
+        return;
+      }
+
+      // Map of complementary skills
+      const complementaryMap = {
+        'JavaScript': ['TypeScript', 'Testing', 'System Design'],
+        'Python': ['Data Science', 'Machine Learning', 'Cloud'],
+        'React': ['Node.js', 'TypeScript', 'UI/UX Design'],
+        'Node.js': ['Database', 'DevOps', 'Cloud'],
+        'HTML/CSS': ['JavaScript', 'UI/UX Design', 'React'],
+        'Java': ['Spring Boot', 'Database', 'System Design'],
+        'C++': ['Data Structures', 'System Design', 'Algorithms'],
+        'Data Science': ['Machine Learning', 'Python', 'Statistics'],
+        'Machine Learning': ['Data Science', 'Python', 'Mathematics'],
+        'UI/UX Design': ['HTML/CSS', 'React', 'Figma'],
+        'DevOps': ['Cloud', 'Docker', 'Kubernetes'],
+        'Cloud': ['DevOps', 'Database', 'Networking'],
+        'Mobile Dev': ['React Native', 'Flutter', 'UI/UX Design'],
+        'Database': ['SQL', 'Cloud', 'Node.js'],
+        'Cybersecurity': ['Networking', 'Cloud', 'Linux'],
+        'Blockchain': ['Cryptography', 'Smart Contracts', 'DeFi'],
+        'Project Management': ['Agile', 'Technical Writing', 'Leadership'],
+        'Technical Writing': ['Documentation', 'API Design', 'Project Management']
+      };
+
+      const suggestions = new Set();
+      selectedSkills.forEach(skill => {
+        const complements = complementaryMap[skill] || [];
+        complements.forEach(c => {
+          if (!selectedSkills.includes(c) && !selectedNeeds.includes(c)) {
+            suggestions.add(c);
+          }
+        });
+      });
+
+      const suggestionArray = Array.from(suggestions).slice(0, 6);
+
+      if (suggestionArray.length === 0) {
+        suggestionBox.style.display = 'none';
+        return;
+      }
+
+      suggestionBox.style.display = 'block';
+      suggestionChips.innerHTML = suggestionArray.map(s =>
+        `<div class="ai-suggestion-chip" data-suggestion="${s}">
+          <i data-lucide="plus" style="width:12px;height:12px;"></i>
+          ${s}
+        </div>`
+      ).join('');
+
+      // Click handler for suggestion chips
+      suggestionChips.querySelectorAll('.ai-suggestion-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const value = chip.dataset.suggestion;
+          if (selectedNeeds.includes(value)) return;
+
+          // Check if a matching chip already exists in needChips
+          const existingChip = needChipsContainer.querySelector(`[data-need="${value}"]`);
+          if (existingChip) {
+            existingChip.classList.add('selected');
+          } else {
+            const newChip = document.createElement('div');
+            newChip.className = 'chip selected custom';
+            newChip.dataset.need = value;
+            newChip.innerHTML = `${value} <span class="chip-remove">&times;</span>`;
+            needChipsContainer.appendChild(newChip);
+          }
+          selectedNeeds.push(value);
+          chip.style.opacity = '0.4';
+          chip.style.pointerEvents = 'none';
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    // --- Navigation Button Handlers ---
+    document.getElementById('nextBtn1').addEventListener('click', () => goToStep(2));
+    document.getElementById('nextBtn2').addEventListener('click', () => goToStep(3));
+    document.getElementById('backBtn2').addEventListener('click', () => goToStep(1));
+    document.getElementById('backBtn3').addEventListener('click', () => goToStep(2));
+
+    document.getElementById('skipBtn1').addEventListener('click', () => goToStep(2));
+    document.getElementById('skipBtn2').addEventListener('click', () => goToStep(3));
+    document.getElementById('skipBtn3').addEventListener('click', () => submitOnboarding());
+
+    // --- Submit ---
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.addEventListener('click', () => submitOnboarding());
+
+    async function submitOnboarding() {
+      const btnText = submitBtn.querySelector('.btn-text');
+      const btnLoader = submitBtn.querySelector('.btn-loader');
+
+      submitBtn.disabled = true;
+      btnText.hidden = true;
+      btnLoader.hidden = false;
+      lucide.createIcons();
+
+      const payload = {
+        avatar: selectedAvatar,
+        bio: bioInput.value.trim(),
+        location: document.getElementById('locationInput').value.trim(),
+        skills: selectedSkills,
+        needsHelp: selectedNeeds
+      };
+
+      try {
+        const res = await fetch('/api/auth/onboard', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || 'Onboarding failed. Please try again.');
+        }
+
+        // Update stored user data
+        if (data.user) {
+          localStorage.setItem('user', JSON.stringify(data.user));
+        }
+
+        showToast('Profile setup complete! Redirecting...', 'success');
+
+        setTimeout(() => {
+          window.location.href = '/dashboard';
+        }, 600);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+        submitBtn.disabled = false;
+        btnText.hidden = false;
+        btnLoader.hidden = true;
+      }
+    }
+
+    // --- Load notification count ---
+    async function loadNotifCount() {
+      try {
+        const res = await fetch('/api/notifications/unread-count', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const count = data.unreadCount ?? data.count ?? 0;
+          const badge = document.getElementById('navNotifCount');
+          if (count > 0) {
+            badge.style.display = 'flex';
+            badge.textContent = count > 99 ? '99+' : count;
+          }
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    loadNotifCount();
+  </script>
+
+</body>
+</html>

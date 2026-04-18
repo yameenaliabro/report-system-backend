@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-body">
+
+  <!-- Minimal Navbar -->
+  <nav class="navbar navbar-minimal">
+    <div class="container navbar-inner">
+      <a href="/" class="navbar-logo">
+        <i data-lucide="brain-circuit" class="logo-icon"></i>
+        <span>Helplytics AI</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Auth Layout -->
+  <main class="auth-layout">
+
+    <!-- Decorative Panel (Desktop) -->
+    <aside class="auth-panel">
+      <div class="auth-panel-content">
+        <div class="auth-panel-shapes">
+          <div class="shape shape-panel-1"></div>
+          <div class="shape shape-panel-2"></div>
+          <div class="shape shape-panel-3"></div>
+        </div>
+        <div class="auth-panel-text">
+          <i data-lucide="heart-handshake" class="auth-panel-icon"></i>
+          <h2>Join a Community That Cares</h2>
+          <p>Every day, thousands of people connect through Helplytics AI to share skills, solve problems, and build trust together.</p>
+          <div class="auth-panel-stats">
+            <div class="auth-panel-stat">
+              <span class="auth-panel-stat-value">1,200+</span>
+              <span class="auth-panel-stat-label">Active Members</span>
+            </div>
+            <div class="auth-panel-stat">
+              <span class="auth-panel-stat-value">3,400+</span>
+              <span class="auth-panel-stat-label">Problems Solved</span>
+            </div>
+          </div>
+          <blockquote class="auth-panel-quote">
+            <p>"Helplytics AI matched me with someone who helped me learn to code. Now I'm helping others do the same."</p>
+            <cite>-- Community Member</cite>
+          </blockquote>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Auth Container -->
+    <div class="auth-container">
+      <div class="auth-card">
+
+        <!-- Auth Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login" type="button">Log In</button>
+          <button class="auth-tab" data-tab="signup" type="button">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <form class="auth-form" id="loginForm" novalidate>
+          <h2 class="auth-title">Welcome back</h2>
+          <p class="auth-subtitle">Sign in to your account to continue</p>
+
+          <div class="form-group">
+            <label for="loginEmail" class="form-label">
+              <i data-lucide="mail" class="form-label-icon"></i>
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="loginEmail"
+              class="form-input"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            >
+            <span class="form-error" id="loginEmailError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPassword" class="form-label">
+              <i data-lucide="lock" class="form-label-icon"></i>
+              Password
+            </label>
+            <div class="form-input-wrapper">
+              <input
+                type="password"
+                id="loginPassword"
+                class="form-input"
+                placeholder="Enter your password"
+                required
+                autocomplete="current-password"
+              >
+              <button type="button" class="password-toggle" aria-label="Toggle password visibility">
+                <i data-lucide="eye" class="password-toggle-icon"></i>
+              </button>
+            </div>
+            <span class="form-error" id="loginPasswordError"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+            <span class="btn-text">Log In</span>
+            <span class="btn-loader" hidden>
+              <i data-lucide="loader-2" class="spinner"></i>
+              Signing in...
+            </span>
+          </button>
+
+          <p class="auth-switch">
+            Don't have an account?
+            <a href="#signup" class="auth-switch-link" data-switch="signup">Sign up</a>
+          </p>
+        </form>
+
+        <!-- Signup Form -->
+        <form class="auth-form" id="signupForm" hidden novalidate>
+          <h2 class="auth-title">Create your account</h2>
+          <p class="auth-subtitle">Join the community and start making a difference</p>
+
+          <div class="form-group">
+            <label for="signupName" class="form-label">
+              <i data-lucide="user" class="form-label-icon"></i>
+              Full Name
+            </label>
+            <input
+              type="text"
+              id="signupName"
+              class="form-input"
+              placeholder="Your full name"
+              required
+              autocomplete="name"
+            >
+            <span class="form-error" id="signupNameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="signupEmail" class="form-label">
+              <i data-lucide="mail" class="form-label-icon"></i>
+              Email Address
+            </label>
+            <input
+              type="email"
+              id="signupEmail"
+              class="form-input"
+              placeholder="you@example.com"
+              required
+              autocomplete="email"
+            >
+            <span class="form-error" id="signupEmailError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="signupPassword" class="form-label">
+              <i data-lucide="lock" class="form-label-icon"></i>
+              Password
+            </label>
+            <div class="form-input-wrapper">
+              <input
+                type="password"
+                id="signupPassword"
+                class="form-input"
+                placeholder="Create a strong password"
+                required
+                minlength="6"
+                autocomplete="new-password"
+              >
+              <button type="button" class="password-toggle" aria-label="Toggle password visibility">
+                <i data-lucide="eye" class="password-toggle-icon"></i>
+              </button>
+            </div>
+            <span class="form-error" id="signupPasswordError"></span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              <i data-lucide="users" class="form-label-icon"></i>
+              How will you use Helplytics?
+            </label>
+            <div class="role-options">
+              <label class="role-option">
+                <input type="radio" name="role" value="seeker" required>
+                <div class="role-option-card">
+                  <i data-lucide="hand-helping" class="role-option-icon"></i>
+                  <span class="role-option-label">I Need Help</span>
+                </div>
+              </label>
+              <label class="role-option">
+                <input type="radio" name="role" value="helper">
+                <div class="role-option-card">
+                  <i data-lucide="heart" class="role-option-icon"></i>
+                  <span class="role-option-label">I Can Help</span>
+                </div>
+              </label>
+              <label class="role-option">
+                <input type="radio" name="role" value="both">
+                <div class="role-option-card">
+                  <i data-lucide="repeat" class="role-option-icon"></i>
+                  <span class="role-option-label">Both</span>
+                </div>
+              </label>
+            </div>
+            <span class="form-error" id="signupRoleError"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="signupBtn">
+            <span class="btn-text">Create Account</span>
+            <span class="btn-loader" hidden>
+              <i data-lucide="loader-2" class="spinner"></i>
+              Creating account...
+            </span>
+          </button>
+
+          <p class="auth-switch">
+            Already have an account?
+            <a href="#login" class="auth-switch-link" data-switch="login">Log in</a>
+          </p>
+        </form>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Tab Switching ---
+    const tabs = document.querySelectorAll('.auth-tab');
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const switchLinks = document.querySelectorAll('.auth-switch-link');
+
+    function switchTab(tabName) {
+      tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tabName));
+      if (tabName === 'login') {
+        loginForm.hidden = false;
+        signupForm.hidden = true;
+      } else {
+        loginForm.hidden = true;
+        signupForm.hidden = false;
+      }
+      // Re-init icons for newly visible form
+      lucide.createIcons();
+    }
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+    });
+
+    switchLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchTab(link.dataset.switch);
+      });
+    });
+
+    // Check URL hash on load
+    if (window.location.hash === '#signup') {
+      switchTab('signup');
+    }
+
+    // --- Password Toggle ---
+    document.querySelectorAll('.password-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = btn.parentElement.querySelector('input');
+        const icon = btn.querySelector('[data-lucide]');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.setAttribute('data-lucide', 'eye-off');
+        } else {
+          input.type = 'password';
+          icon.setAttribute('data-lucide', 'eye');
+        }
+        lucide.createIcons();
+      });
+    });
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" class="toast-icon"></i>
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" aria-label="Close">
+          <i data-lucide="x" class="toast-close-icon"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      // Auto dismiss after 5s
+      const timer = setTimeout(() => removeToast(toast), 5000);
+
+      toast.querySelector('.toast-close').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+
+      // Trigger entrance animation
+      requestAnimationFrame(() => toast.classList.add('toast-visible'));
+    }
+
+    function removeToast(toast) {
+      toast.classList.remove('toast-visible');
+      toast.addEventListener('transitionend', () => toast.remove());
+    }
+
+    // --- Validation Helpers ---
+    function validateEmail(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function clearErrors(form) {
+      form.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      form.querySelectorAll('.form-input').forEach(el => el.classList.remove('input-error'));
+    }
+
+    function setError(inputId, errorId, message) {
+      const input = document.getElementById(inputId);
+      const error = document.getElementById(errorId);
+      if (input) input.classList.add('input-error');
+      if (error) error.textContent = message;
+    }
+
+    function setLoading(btn, loading) {
+      const text = btn.querySelector('.btn-text');
+      const loader = btn.querySelector('.btn-loader');
+      if (loading) {
+        btn.disabled = true;
+        text.hidden = true;
+        loader.hidden = false;
+        lucide.createIcons();
+      } else {
+        btn.disabled = false;
+        text.hidden = false;
+        loader.hidden = true;
+      }
+    }
+
+    // --- Login Form Submission ---
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors(loginForm);
+
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+
+      let valid = true;
+      if (!email) {
+        setError('loginEmail', 'loginEmailError', 'Email is required');
+        valid = false;
+      } else if (!validateEmail(email)) {
+        setError('loginEmail', 'loginEmailError', 'Please enter a valid email');
+        valid = false;
+      }
+      if (!password) {
+        setError('loginPassword', 'loginPasswordError', 'Password is required');
+        valid = false;
+      }
+      if (!valid) return;
+
+      const loginBtn = document.getElementById('loginBtn');
+      setLoading(loginBtn, true);
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || 'Login failed. Please check your credentials.');
+        }
+
+        // Store auth data
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+
+        showToast('Login successful! Redirecting...', 'success');
+
+        // Redirect based on onboarding status
+        setTimeout(() => {
+          if (data.user && data.user.onboarded) {
+            window.location.href = '/dashboard';
+          } else {
+            window.location.href = '/onboarding';
+          }
+        }, 500);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(loginBtn, false);
+      }
+    });
+
+    // --- Signup Form Submission ---
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors(signupForm);
+
+      const name = document.getElementById('signupName').value.trim();
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const roleEl = document.querySelector('input[name="role"]:checked');
+      const role = roleEl ? roleEl.value : '';
+
+      let valid = true;
+      if (!name) {
+        setError('signupName', 'signupNameError', 'Name is required');
+        valid = false;
+      }
+      if (!email) {
+        setError('signupEmail', 'signupEmailError', 'Email is required');
+        valid = false;
+      } else if (!validateEmail(email)) {
+        setError('signupEmail', 'signupEmailError', 'Please enter a valid email');
+        valid = false;
+      }
+      if (!password) {
+        setError('signupPassword', 'signupPasswordError', 'Password is required');
+        valid = false;
+      } else if (password.length < 6) {
+        setError('signupPassword', 'signupPasswordError', 'Password must be at least 6 characters');
+        valid = false;
+      }
+      if (!role) {
+        document.getElementById('signupRoleError').textContent = 'Please select how you will use Helplytics';
+        valid = false;
+      }
+      if (!valid) return;
+
+      const signupBtn = document.getElementById('signupBtn');
+      setLoading(signupBtn, true);
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password, role })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || 'Registration failed. Please try again.');
+        }
+
+        // Store auth data
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+
+        showToast('Account created successfully! Redirecting...', 'success');
+
+        // Redirect to onboarding
+        setTimeout(() => {
+          window.location.href = '/onboarding';
+        }, 500);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(signupBtn, false);
+      }
+    });
+  </script>
+
+</body>
+</html>

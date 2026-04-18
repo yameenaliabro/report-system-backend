@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .admin-page {
+      padding-top: 4rem;
+      display: flex;
+      height: 100vh;
+      overflow: hidden; 
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: #141428;
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .sidebar-header {
+      padding: 1.5rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .sidebar-header-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-nav {
+      padding: 0.75rem 0;
+      flex: 1;
+    }
+
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      transition: all var(--transition);
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-family);
+    }
+
+    .sidebar-nav-item:hover {
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .sidebar-nav-item.active {
+      color: var(--color-primary);
+      background: rgba(99, 102, 241, 0.08);
+      border-right: 3px solid var(--color-primary);
+    }
+
+    .sidebar-nav-item i {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Main Content */
+    .admin-main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .admin-view {
+      display: none;
+    }
+
+    .admin-view.active {
+      display: block;
+    }
+
+    /* Page Header */
+    .admin-view-header {
+      margin-bottom: 2rem;
+    }
+
+    .admin-view-header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .admin-view-header p {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Stats Grid */
+    .admin-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .admin-stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .admin-stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .admin-stat-icon.blue {
+      background: rgba(99, 102, 241, 0.15);
+      color: #6366f1;
+    }
+
+    .admin-stat-icon.green {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+
+    .admin-stat-icon.yellow {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+
+    .admin-stat-icon.purple {
+      background: rgba(168, 85, 247, 0.15);
+      color: #a855f7;
+    }
+
+    .admin-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .admin-stat-label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Recent Activity */
+    .recent-activity-list {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .recent-activity-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.8125rem;
+      transition: background var(--transition);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-item:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .activity-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .activity-dot.blue { background: #6366f1; }
+    .activity-dot.green { background: #10b981; }
+    .activity-dot.yellow { background: #f59e0b; }
+
+    .activity-text {
+      flex: 1;
+      color: var(--color-text-secondary);
+    }
+
+    .activity-text strong {
+      color: var(--color-text);
+    }
+
+    .activity-time {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Toolbar */
+    .admin-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .admin-search {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+
+    .admin-search .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .admin-search .form-input {
+      padding-left: 2.25rem;
+      font-size: 0.8125rem;
+      height: 38px;
+      width: 100%;
+    }
+
+    .status-filter-tabs {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 0.25rem;
+    }
+
+    .status-filter-tab {
+      padding: 0.4375rem 0.875rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      background: transparent;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--font-family);
+    }
+
+    .status-filter-tab:hover {
+      color: var(--color-text);
+    }
+
+    .status-filter-tab.active {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    /* Table */
+    .admin-table-wrap {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+    }
+
+    .admin-table th {
+      text-align: left;
+      padding: 0.875rem 1rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--color-border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .admin-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-text-secondary);
+      vertical-align: middle;
+    }
+
+    .admin-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .admin-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .admin-table .title-cell {
+      font-weight: 600;
+      color: var(--color-text);
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .admin-table .status-badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      text-transform: capitalize;
+    }
+
+    .status-badge.open {
+      background: rgba(99, 102, 241, 0.15);
+      color: #6366f1;
+    }
+
+    .status-badge.in-progress {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+
+    .status-badge.solved {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+
+    .urgency-badge {
+      display: inline-block;
+      padding: 0.2rem 0.5rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      border-radius: 9999px;
+      text-transform: capitalize;
+    }
+
+    .urgency-badge.low {
+      background: rgba(16, 185, 129, 0.15);
+      color: #10b981;
+    }
+
+    .urgency-badge.medium {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+
+    .urgency-badge.high {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    .urgency-badge.critical {
+      background: rgba(239, 68, 68, 0.25);
+      color: #ef4444;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .action-btn {
+      padding: 0.375rem 0.625rem;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: var(--font-family);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .action-btn.solve {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .action-btn.solve:hover {
+      background: rgba(16, 185, 129, 0.2);
+    }
+
+    .action-btn.delete {
+      background: rgba(239, 68, 68, 0.1);
+      color: #ef4444;
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .action-btn.delete:hover {
+      background: rgba(239, 68, 68, 0.2);
+    }
+
+    .action-btn.view {
+      background: rgba(99, 102, 241, 0.1);
+      color: #6366f1;
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .action-btn.view:hover {
+      background: rgba(99, 102, 241, 0.2);
+    }
+
+    /* Empty state */
+    .table-empty {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: var(--color-text-muted);
+    }
+
+    .table-empty i {
+      margin-bottom: 0.75rem;
+    }
+
+    .table-empty h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      color: var(--color-text-secondary);
+    }
+
+    .table-empty p {
+      font-size: 0.8125rem;
+    }
+
+    /* Skeleton */
+    .skeleton-row {
+      height: 48px;
+    }
+
+    @media (max-width: 1024px) {
+      .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .admin-main {
+        padding: 1.25rem;
+      }
+
+      .admin-stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .admin-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .admin-search {
+        max-width: none;
+      }
+
+      .admin-table-wrap {
+        overflow-x: auto;
+      }
+
+      .admin-table {
+        min-width: 700px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;" onclick="window.location.href='/notifications'">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </button>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Admin Layout -->
+  <main class="admin-page">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-header-icon">
+          <i data-lucide="shield" style="width:20px;height:20px;"></i>
+        </div>
+        <h2>Admin Panel</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          Dashboard
+        </button>
+        <button class="sidebar-nav-item" data-view="requests">
+          <i data-lucide="file-text"></i>
+          Manage Requests
+        </button>
+        <button class="sidebar-nav-item" data-view="users">
+          <i data-lucide="users"></i>
+          Manage Users
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-main">
+
+      <!-- Dashboard View -->
+      <div class="admin-view active" id="view-dashboard">
+        <div class="admin-view-header">
+          <h1>
+            <i data-lucide="layout-dashboard" style="width:24px;height:24px;color:var(--color-primary);"></i>
+            Dashboard Overview
+          </h1>
+          <p>Monitor platform activity and key metrics.</p>
+        </div>
+
+        <div class="admin-stats-grid" id="adminStats">
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon blue">
+              <i data-lucide="users" style="width:22px;height:22px;"></i>
+            </div>
+            <div>
+              <div class="admin-stat-value" id="statTotalUsers">
+                <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+              </div>
+              <div class="admin-stat-label">Total Users</div>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon purple">
+              <i data-lucide="file-text" style="width:22px;height:22px;"></i>
+            </div>
+            <div>
+              <div class="admin-stat-value" id="statTotalRequests">
+                <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+              </div>
+              <div class="admin-stat-label">Total Requests</div>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon yellow">
+              <i data-lucide="clock" style="width:22px;height:22px;"></i>
+            </div>
+            <div>
+              <div class="admin-stat-value" id="statOpenRequests">
+                <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+              </div>
+              <div class="admin-stat-label">Open Requests</div>
+            </div>
+          </div>
+          <div class="admin-stat-card">
+            <div class="admin-stat-icon green">
+              <i data-lucide="check-circle" style="width:22px;height:22px;"></i>
+            </div>
+            <div>
+              <div class="admin-stat-value" id="statSolvedRequests">
+                <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+              </div>
+              <div class="admin-stat-label">Solved Requests</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="recent-activity-list" id="recentActivityList">
+          <div class="recent-activity-header">
+            <i data-lucide="activity" style="width:16px;height:16px;color:var(--color-text-muted);"></i>
+            Recent Activity
+          </div>
+          <div class="activity-item">
+            <div class="skeleton skeleton-text" style="width:100%;height:16px;"></div>
+          </div>
+          <div class="activity-item">
+            <div class="skeleton skeleton-text" style="width:100%;height:16px;"></div>
+          </div>
+          <div class="activity-item">
+            <div class="skeleton skeleton-text" style="width:100%;height:16px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manage Requests View -->
+      <div class="admin-view" id="view-requests">
+        <div class="admin-view-header">
+          <h1>
+            <i data-lucide="file-text" style="width:24px;height:24px;color:var(--color-primary);"></i>
+            Manage Requests
+          </h1>
+          <p>View, filter, and manage all help requests.</p>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i data-lucide="search" class="search-icon" style="width:16px;height:16px;"></i>
+            <input type="text" class="form-input" id="requestSearch" placeholder="Search requests...">
+          </div>
+          <div class="status-filter-tabs" id="requestFilterTabs">
+            <button class="status-filter-tab active" data-status="all">All</button>
+            <button class="status-filter-tab" data-status="open">Open</button>
+            <button class="status-filter-tab" data-status="in-progress">In Progress</button>
+            <button class="status-filter-tab" data-status="solved">Solved</button>
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="requestsTable">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Urgency</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="requestsTableBody">
+              <tr><td colspan="7"><div class="skeleton skeleton-text" style="width:100%;height:40px;margin:0.5rem 0;"></div></td></tr>
+              <tr><td colspan="7"><div class="skeleton skeleton-text" style="width:100%;height:40px;margin:0.5rem 0;"></div></td></tr>
+              <tr><td colspan="7"><div class="skeleton skeleton-text" style="width:100%;height:40px;margin:0.5rem 0;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage Users View -->
+      <div class="admin-view" id="view-users">
+        <div class="admin-view-header">
+          <h1>
+            <i data-lucide="users" style="width:24px;height:24px;color:var(--color-primary);"></i>
+            Manage Users
+          </h1>
+          <p>View and manage all registered users.</p>
+        </div>
+
+        <div class="admin-toolbar">
+          <div class="admin-search">
+            <i data-lucide="search" class="search-icon" style="width:16px;height:16px;"></i>
+            <input type="text" class="form-input" id="userSearch" placeholder="Search users...">
+          </div>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="admin-table" id="usersTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Trust Score</th>
+                <th>Points</th>
+                <th>Joined</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="7"><div class="skeleton skeleton-text" style="width:100%;height:40px;margin:0.5rem 0;"></div></td></tr>
+              <tr><td colspan="7"><div class="skeleton skeleton-text" style="width:100%;height:40px;margin:0.5rem 0;"></div></td></tr>
+              <tr><td colspan="7"><div class="skeleton skeleton-text" style="width:100%;height:40px;margin:0.5rem 0;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days}d ago`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 4) return `${weeks}w ago`;
+      const months = Math.floor(days / 30);
+      return `${months}mo ago`;
+    }
+
+    function formatDate(dateString) {
+      return new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- State ---
+    let allRequests = [];
+    let allUsers = [];
+    let currentRequestFilter = 'all';
+    let requestSearchQuery = '';
+    let userSearchQuery = '';
+
+    // --- Sidebar Navigation ---
+    document.querySelectorAll('.sidebar-nav-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.sidebar-nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+
+        const viewName = item.dataset.view;
+        document.querySelectorAll('.admin-view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+      });
+    });
+
+    // --- Verify Admin ---
+    async function verifyAdmin() {
+      try {
+        const data = await apiFetch('/api/auth/me');
+        const user = data.user || data;
+
+        if (!user.isAdmin) {
+          showToast('Access denied. Admin privileges required.', 'error');
+          setTimeout(() => { window.location.href = '/dashboard'; }, 1500);
+          return null;
+        }
+
+        // Update nav avatar
+        if (user.avatar) {
+          const navAv = document.getElementById('navAvatar');
+          navAv.innerHTML = '';
+          navAv.textContent = user.avatar;
+          navAv.style.fontSize = '1.25rem';
+        }
+
+        return user;
+      } catch (err) {
+        showToast('Authentication failed', 'error');
+        setTimeout(() => { window.location.href = '/auth'; }, 1500);
+        return null;
+      }
+    }
+
+    // --- Load Dashboard Stats ---
+    async function loadDashboardStats() {
+      try {
+        // Derive stats from loaded data
+        const totalUsers = allUsers.length;
+        const totalRequests = allRequests.length;
+        const openRequests = allRequests.filter(r => r.status === 'open').length;
+        const solvedRequests = allRequests.filter(r => r.status === 'solved').length;
+
+        document.getElementById('statTotalUsers').textContent = totalUsers;
+        document.getElementById('statTotalRequests').textContent = totalRequests;
+        document.getElementById('statOpenRequests').textContent = openRequests;
+        document.getElementById('statSolvedRequests').textContent = solvedRequests;
+      } catch (err) {
+        document.getElementById('statTotalUsers').textContent = '0';
+        document.getElementById('statTotalRequests').textContent = '0';
+        document.getElementById('statOpenRequests').textContent = '0';
+        document.getElementById('statSolvedRequests').textContent = '0';
+      }
+    }
+
+    // --- Render Recent Activity ---
+    function renderRecentActivity() {
+      const container = document.getElementById('recentActivityList');
+      const recentRequests = [...allRequests]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 10);
+
+      if (recentRequests.length === 0) {
+        container.innerHTML = `
+          <div class="recent-activity-header">
+            <i data-lucide="activity" style="width:16px;height:16px;color:var(--color-text-muted);"></i>
+            Recent Activity
+          </div>
+          <div class="table-empty">
+            <h3>No activity yet</h3>
+            <p>Activity will appear here as users interact with the platform.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const dotColors = { 'open': 'blue', 'in-progress': 'yellow', 'solved': 'green' };
+
+      container.innerHTML = `
+        <div class="recent-activity-header">
+          <i data-lucide="activity" style="width:16px;height:16px;color:var(--color-text-muted);"></i>
+          Recent Activity
+        </div>
+        ${recentRequests.map(req => `
+          <div class="activity-item">
+            <div class="activity-dot ${dotColors[req.status] || 'blue'}"></div>
+            <div class="activity-text">
+              <strong>${escapeHtml(req.author?.name || req.authorName || 'Someone')}</strong>
+              ${req.status === 'solved' ? 'resolved' : 'posted'}
+              "<strong>${escapeHtml((req.title || '').substring(0, 50))}</strong>"
+            </div>
+            <div class="activity-time">${timeAgo(req.createdAt)}</div>
+          </div>
+        `).join('')}
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Render Requests Table ---
+    function renderRequestsTable() {
+      const tbody = document.getElementById('requestsTableBody');
+      let filtered = [...allRequests];
+
+      // Status filter
+      if (currentRequestFilter !== 'all') {
+        filtered = filtered.filter(r => r.status === currentRequestFilter);
+      }
+
+      // Search filter
+      if (requestSearchQuery) {
+        const q = requestSearchQuery.toLowerCase();
+        filtered = filtered.filter(r =>
+          (r.title || '').toLowerCase().includes(q) ||
+          (r.category || '').toLowerCase().includes(q) ||
+          (r.author?.name || r.authorName || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="table-empty">
+                <i data-lucide="inbox" style="width:40px;height:40px;color:var(--color-text-muted);"></i>
+                <h3>No requests found</h3>
+                <p>Try adjusting your search or filter.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(req => `
+        <tr data-id="${req._id || req.id}">
+          <td class="title-cell">${escapeHtml(req.title || 'Untitled')}</td>
+          <td>${escapeHtml(req.author?.name || req.authorName || 'Anonymous')}</td>
+          <td><span class="tag tag-sm">${escapeHtml(req.category || 'General')}</span></td>
+          <td><span class="status-badge ${req.status || 'open'}">${escapeHtml(req.status || 'open')}</span></td>
+          <td><span class="urgency-badge ${req.urgency || 'medium'}">${escapeHtml(req.urgency || 'medium')}</span></td>
+          <td>${formatDate(req.createdAt)}</td>
+          <td>
+            <div class="action-btns">
+              ${req.status !== 'solved' ? `
+                <button class="action-btn solve" onclick="solveRequest('${req._id || req.id}')" title="Mark as Solved">
+                  <i data-lucide="check-circle" style="width:12px;height:12px;"></i>
+                  Solve
+                </button>
+              ` : ''}
+              <button class="action-btn delete" onclick="deleteRequest('${req._id || req.id}')" title="Delete">
+                <i data-lucide="trash-2" style="width:12px;height:12px;"></i>
+                Delete
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // --- Render Users Table ---
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      let filtered = [...allUsers];
+
+      // Search filter
+      if (userSearchQuery) {
+        const q = userSearchQuery.toLowerCase();
+        filtered = filtered.filter(u =>
+          (u.name || '').toLowerCase().includes(q) ||
+          (u.email || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="table-empty">
+                <i data-lucide="users" style="width:40px;height:40px;color:var(--color-text-muted);"></i>
+                <h3>No users found</h3>
+                <p>Try adjusting your search.</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(user => `
+        <tr data-id="${user._id || user.id}">
+          <td class="title-cell">
+            <span style="display:flex;align-items:center;gap:0.5rem;">
+              <span style="width:28px;height:28px;border-radius:50%;background:var(--color-primary-alpha);display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;">
+                ${user.avatar || (user.name ? user.name.charAt(0).toUpperCase() : '?')}
+              </span>
+              ${escapeHtml(user.name || 'Anonymous')}
+            </span>
+          </td>
+          <td>${escapeHtml(user.email || '-')}</td>
+          <td>
+            <span class="status-badge ${user.isAdmin ? 'solved' : 'open'}">
+              ${user.isAdmin ? 'Admin' : (user.role || 'Member')}
+            </span>
+          </td>
+          <td>${user.trustScore ?? user.stats?.trustScore ?? 0}</td>
+          <td>${user.points ?? user.stats?.points ?? 0}</td>
+          <td>${formatDate(user.createdAt || user.joinedAt || new Date())}</td>
+          <td>
+            <div class="action-btns">
+              <a href="/profile/${user._id || user.id}" class="action-btn view">
+                <i data-lucide="eye" style="width:12px;height:12px;"></i>
+                View
+              </a>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    // --- Request Status Filter ---
+    document.getElementById('requestFilterTabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.status-filter-tab');
+      if (!tab) return;
+
+      document.querySelectorAll('#requestFilterTabs .status-filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      currentRequestFilter = tab.dataset.status;
+      renderRequestsTable();
+    });
+
+    // --- Search Handlers ---
+    document.getElementById('requestSearch').addEventListener('input', (e) => {
+      requestSearchQuery = e.target.value.trim();
+      renderRequestsTable();
+    });
+
+    document.getElementById('userSearch').addEventListener('input', (e) => {
+      userSearchQuery = e.target.value.trim();
+      renderUsersTable();
+    });
+
+    // --- Solve Request ---
+    async function solveRequest(id) {
+      if (!confirm('Mark this request as solved?')) return;
+      try {
+        await apiFetch(`/api/requests/${id}/solve`, { method: 'PUT' });
+        const req = allRequests.find(r => (r._id || r.id) === id);
+        if (req) req.status = 'solved';
+        renderRequestsTable();
+        loadDashboardStats();
+        renderRecentActivity();
+        showToast('Request marked as solved', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to update request', 'error');
+      }
+    }
+
+    // --- Delete Request ---
+    async function deleteRequest(id) {
+      if (!confirm('Are you sure you want to delete this request? This cannot be undone.')) return;
+      try {
+        await apiFetch(`/api/requests/${id}`, { method: 'DELETE' });
+        allRequests = allRequests.filter(r => (r._id || r.id) !== id);
+        renderRequestsTable();
+        loadDashboardStats();
+        renderRecentActivity();
+        showToast('Request deleted successfully', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to delete request', 'error');
+      }
+    }
+
+    // --- Load All Data ---
+    async function loadAllRequests() {
+      try {
+        const data = await apiFetch('/api/requests?limit=999');
+        allRequests = data.requests || data || [];
+      } catch (err) {
+        allRequests = [];
+      }
+    }
+
+    async function loadAllUsers() {
+      try {
+        const data = await apiFetch('/api/users');
+        allUsers = data.users || data || [];
+      } catch (err) {
+        allUsers = [];
+      }
+    }
+
+    // --- Initialize ---
+    async function initAdmin() {
+      const user = await verifyAdmin();
+      if (!user) return;
+
+      await Promise.allSettled([
+        loadAllRequests(),
+        loadAllUsers()
+      ]);
+
+      loadDashboardStats();
+      renderRecentActivity();
+      renderRequestsTable();
+      renderUsersTable();
+    }
+
+    initAdmin();
+  </script>
+
+</body>
+</html>

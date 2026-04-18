@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Request Detail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .detail-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .breadcrumb a {
+      color: var(--color-text-muted);
+      transition: color var(--transition);
+    }
+
+    .breadcrumb a:hover {
+      color: var(--color-primary);
+    }
+
+    .breadcrumb .breadcrumb-sep {
+      color: var(--color-text-muted);
+      opacity: 0.5;
+    }
+
+    .breadcrumb .breadcrumb-current {
+      color: var(--color-text);
+      font-weight: 500;
+      max-width: 300px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Two Column Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* Request Header */
+    .request-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .request-header-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+      color: var(--color-text);
+    }
+
+    .request-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .status-badge.status-open {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--color-success);
+    }
+
+    .status-badge.status-in-progress {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+    }
+
+    .status-badge.status-solved {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--color-primary);
+    }
+
+    /* Meta Info */
+    .request-meta-info {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+    }
+
+    .meta-author {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      color: var(--color-text-secondary);
+      transition: color var(--transition);
+    }
+
+    .meta-author:hover {
+      color: var(--color-primary);
+    }
+
+    .meta-author-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .meta-item i {
+      color: var(--color-text-muted);
+    }
+
+    .category-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--color-surface-hover);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Description */
+    .request-description-full {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      margin-bottom: 1.5rem;
+    }
+
+    /* Tags */
+    .request-tags-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .request-tags-section .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--color-surface-hover);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Action Buttons */
+    .request-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .request-actions .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-help {
+      background: var(--color-success);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-help:hover {
+      background: #059669;
+      color: #fff;
+    }
+
+    .btn-solve {
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-solve:hover {
+      opacity: 0.9;
+      color: #fff;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--color-danger);
+      border: 1px solid var(--color-danger);
+    }
+
+    .btn-delete:hover {
+      background: var(--color-danger);
+      color: #fff;
+    }
+
+    .btn-message-author {
+      background: transparent;
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+    }
+
+    .btn-message-author:hover {
+      background: var(--color-primary);
+      color: #fff;
+    }
+
+    /* Sidebar Cards */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .sidebar-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .sidebar-card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .sidebar-card-header i {
+      color: var(--color-primary);
+    }
+
+    /* AI Summary */
+    .ai-summary-text {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      line-height: 1.6;
+    }
+
+    .ai-summary-empty {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      font-style: italic;
+    }
+
+    /* AI Suggestions */
+    .suggestion-section {
+      margin-bottom: 1rem;
+    }
+
+    .suggestion-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .suggestion-section-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.625rem;
+    }
+
+    .suggestion-item {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item a {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      transition: color var(--transition);
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .suggestion-item a:hover {
+      color: var(--color-primary);
+    }
+
+    .suggestion-helper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .suggestion-helper:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-helper-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .suggestion-helper-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
+    .suggestion-helper-name {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Helpers List */
+    .helper-item {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .helper-item:last-child {
+      border-bottom: none;
+    }
+
+    .helper-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      flex-shrink: 0;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
+    .helper-name {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      transition: color var(--transition);
+    }
+
+    .helper-name:hover {
+      color: var(--color-primary);
+    }
+
+    .helpers-empty {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    /* Loading Skeleton */
+    .skeleton-detail-title {
+      height: 32px;
+      width: 70%;
+      border-radius: var(--radius);
+      margin-bottom: 0.75rem;
+    }
+
+    .skeleton-detail-badges {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .skeleton-badge {
+      height: 24px;
+      width: 80px;
+      border-radius: 9999px;
+    }
+
+    .skeleton-detail-meta {
+      height: 16px;
+      width: 60%;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1.5rem;
+    }
+
+    .skeleton-detail-body {
+      height: 14px;
+      width: 100%;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.75rem;
+    }
+
+    .skeleton-sidebar-card {
+      height: 120px;
+      border-radius: var(--radius-lg);
+    }
+
+    /* 404 State */
+    .not-found-state {
+      text-align: center;
+      padding: 6rem 2rem;
+    }
+
+    .not-found-state .not-found-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-text-muted);
+    }
+
+    .not-found-state h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .not-found-state p {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Confirm Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-box {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+    }
+
+    .modal-box h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-box p {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    @media (max-width: 1024px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .request-header-title {
+        font-size: 1.375rem;
+      }
+
+      .request-meta-info {
+        gap: 0.75rem;
+      }
+
+      .request-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .request-actions .btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/notifications" class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </a>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Detail Content -->
+  <main class="detail-page">
+    <div class="container">
+
+      <!-- Breadcrumb -->
+      <div class="breadcrumb fade-in" id="breadcrumb">
+        <a href="/explore">Explore</a>
+        <span class="breadcrumb-sep">
+          <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+        </span>
+        <span class="breadcrumb-current" id="breadcrumbTitle">Loading...</span>
+      </div>
+
+      <!-- Main Content -->
+      <div id="pageContent">
+        <!-- Loading Skeleton -->
+        <div class="detail-grid" id="skeletonState">
+          <div>
+            <div class="skeleton skeleton-detail-title"></div>
+            <div class="skeleton-detail-badges">
+              <div class="skeleton skeleton-badge"></div>
+              <div class="skeleton skeleton-badge"></div>
+            </div>
+            <div class="skeleton skeleton-detail-meta"></div>
+            <div class="skeleton skeleton-detail-body"></div>
+            <div class="skeleton skeleton-detail-body" style="width:90%;"></div>
+            <div class="skeleton skeleton-detail-body" style="width:75%;"></div>
+            <div class="skeleton skeleton-detail-body" style="width:60%;"></div>
+            <div class="skeleton skeleton-detail-body" style="width:85%;"></div>
+          </div>
+          <div class="sidebar-stack">
+            <div class="skeleton skeleton-sidebar-card"></div>
+            <div class="skeleton skeleton-sidebar-card"></div>
+            <div class="skeleton skeleton-sidebar-card"></div>
+          </div>
+        </div>
+
+        <!-- Actual Content (hidden until loaded) -->
+        <div class="detail-grid" id="detailContent" style="display:none;">
+          <!-- Left Column -->
+          <div>
+            <!-- Request Header -->
+            <div class="request-header">
+              <h1 class="request-header-title" id="requestTitle"></h1>
+              <div class="request-badges" id="requestBadges"></div>
+            </div>
+
+            <!-- Meta Info -->
+            <div class="request-meta-info" id="requestMeta"></div>
+
+            <!-- Full Description -->
+            <div class="request-description-full" id="requestDescription"></div>
+
+            <!-- Tags -->
+            <div class="request-tags-section" id="requestTags"></div>
+
+            <!-- Action Buttons -->
+            <div class="request-actions" id="requestActions"></div>
+          </div>
+
+          <!-- Right Column (Sidebar) -->
+          <div class="sidebar-stack">
+            <!-- AI Summary Card -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">
+                <i data-lucide="sparkles" style="width:16px;height:16px;"></i>
+                AI Summary
+              </div>
+              <div id="aiSummaryContent">
+                <span class="ai-summary-empty">No AI summary available.</span>
+              </div>
+            </div>
+
+            <!-- AI Suggestions Card -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">
+                <i data-lucide="lightbulb" style="width:16px;height:16px;"></i>
+                AI Suggestions
+              </div>
+              <div id="aiSuggestionsContent">
+                <div class="skeleton skeleton-text" style="height:14px;width:100%;margin-bottom:0.5rem;"></div>
+                <div class="skeleton skeleton-text" style="height:14px;width:80%;"></div>
+              </div>
+            </div>
+
+            <!-- Helpers Card -->
+            <div class="sidebar-card">
+              <div class="sidebar-card-header">
+                <i data-lucide="users" style="width:16px;height:16px;"></i>
+                Helpers
+              </div>
+              <div id="helpersContent">
+                <div class="helpers-empty">No helpers yet. Be the first!</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 404 State (hidden by default) -->
+        <div id="notFoundState" style="display:none;">
+          <div class="not-found-state">
+            <div class="not-found-icon">
+              <i data-lucide="file-question" style="width:36px;height:36px;"></i>
+            </div>
+            <h2>Request Not Found</h2>
+            <p>The request you're looking for doesn't exist or may have been removed.</p>
+            <a href="/explore" class="btn btn-primary">
+              <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
+              Back to Explore
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Current User ---
+    let currentUser = null;
+    try {
+      currentUser = JSON.parse(localStorage.getItem('user'));
+    } catch (e) { /* silent */ }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days} day${days !== 1 ? 's' : ''} ago`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 4) return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months} month${months !== 1 ? 's' : ''} ago`;
+      const years = Math.floor(days / 365);
+      return `${years} year${years !== 1 ? 's' : ''} ago`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function urgencyBadge(urgency) {
+      const map = {
+        low: { class: 'badge-success', label: 'Low' },
+        medium: { class: 'badge-warning', label: 'Medium' },
+        high: { class: 'badge-danger', label: 'High' },
+        critical: { class: 'badge-danger', label: 'Critical' }
+      };
+      const config = map[urgency] || map['medium'];
+      return `<span class="badge ${config.class}">${config.label}</span>`;
+    }
+
+    function statusBadgeHtml(status) {
+      const s = (status || 'open').toLowerCase();
+      let cls = 'status-open';
+      if (s === 'in-progress') cls = 'status-in-progress';
+      else if (s === 'solved') cls = 'status-solved';
+      const iconMap = {
+        'open': 'circle-dot',
+        'in-progress': 'loader-2',
+        'solved': 'check-circle-2'
+      };
+      const icon = iconMap[s] || 'circle-dot';
+      return `<span class="status-badge ${cls}"><i data-lucide="${icon}" style="width:12px;height:12px;"></i>${escapeHtml(status || 'Open')}</span>`;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- Get Request ID from URL ---
+    const requestId = window.location.pathname.split('/').pop();
+
+    // --- State ---
+    let requestData = null;
+
+    // --- Fetch and Render Request ---
+    async function loadRequest() {
+      try {
+        const data = await apiFetch(`/api/requests/${requestId}`);
+        requestData = data.request || data;
+
+        // Hide skeleton, show content
+        document.getElementById('skeletonState').style.display = 'none';
+        document.getElementById('detailContent').style.display = 'grid';
+
+        renderRequest(requestData);
+        loadAISuggestions();
+      } catch (err) {
+        // Show 404 state
+        document.getElementById('skeletonState').style.display = 'none';
+        document.getElementById('notFoundState').style.display = 'block';
+        document.getElementById('breadcrumbTitle').textContent = 'Not Found';
+        lucide.createIcons();
+      }
+    }
+
+    function renderRequest(req) {
+      const id = req._id || req.id;
+      const authorId = req.author?._id || req.author?.id || req.authorId;
+      const authorName = req.author?.name || req.authorName || 'Anonymous';
+      const authorAvatar = req.author?.avatar || '';
+      const isAuthor = currentUser && (currentUser._id === authorId || currentUser.id === authorId);
+      const helpers = req.helpers || [];
+      const helperIds = helpers.map(h => h._id || h.id || h);
+      const isHelper = currentUser && helperIds.includes(currentUser._id || currentUser.id);
+      const isSolved = (req.status || '').toLowerCase() === 'solved';
+
+      // Breadcrumb
+      document.getElementById('breadcrumbTitle').textContent = req.title || 'Untitled Request';
+
+      // Page title
+      document.title = `${req.title || 'Request'} - Helplytics AI`;
+
+      // Header
+      document.getElementById('requestTitle').textContent = req.title || 'Untitled Request';
+      document.getElementById('requestBadges').innerHTML = `
+        ${statusBadgeHtml(req.status)}
+        ${urgencyBadge(req.urgency)}
+      `;
+
+      // Meta Info
+      const avatarContent = authorAvatar
+        ? `<span style="font-size:1rem;">${authorAvatar}</span>`
+        : `<i data-lucide="user" style="width:14px;height:14px;"></i>`;
+
+      document.getElementById('requestMeta').innerHTML = `
+        <a href="/profile/${authorId}" class="meta-author">
+          <div class="meta-author-avatar">${avatarContent}</div>
+          <span>${escapeHtml(authorName)}</span>
+        </a>
+        <div class="meta-item">
+          <i data-lucide="clock" style="width:14px;height:14px;"></i>
+          <span>${timeAgo(req.createdAt)}</span>
+        </div>
+        <span class="category-tag">${escapeHtml(req.category || 'General')}</span>
+        <div class="meta-item">
+          <i data-lucide="eye" style="width:14px;height:14px;"></i>
+          <span>${req.views ?? req.viewCount ?? 0} views</span>
+        </div>
+      `;
+
+      // Description
+      document.getElementById('requestDescription').textContent = req.description || '';
+
+      // Tags
+      const tags = req.tags || [];
+      if (tags.length > 0) {
+        document.getElementById('requestTags').innerHTML = tags.map(t =>
+          `<span class="tag-pill">${escapeHtml(t)}</span>`
+        ).join('');
+      } else {
+        document.getElementById('requestTags').style.display = 'none';
+      }
+
+      // Action Buttons
+      const actions = [];
+      if (!isAuthor && !isHelper && !isSolved) {
+        actions.push(`
+          <button class="btn btn-help" id="helpBtn">
+            <i data-lucide="heart-handshake" style="width:16px;height:16px;"></i>
+            I Can Help
+          </button>
+        `);
+      }
+      if (isAuthor && !isSolved) {
+        actions.push(`
+          <button class="btn btn-solve" id="solveBtn">
+            <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+            Mark as Solved
+          </button>
+        `);
+      }
+      if (!isAuthor) {
+        actions.push(`
+          <a href="/messages?user=${authorId}&request=${id}" class="btn btn-message-author">
+            <i data-lucide="message-circle" style="width:16px;height:16px;"></i>
+            Message Author
+          </a>
+        `);
+      }
+      if (isAuthor) {
+        actions.push(`
+          <button class="btn btn-delete" id="deleteBtn">
+            <i data-lucide="trash-2" style="width:16px;height:16px;"></i>
+            Delete
+          </button>
+        `);
+      }
+      document.getElementById('requestActions').innerHTML = actions.join('');
+
+      // AI Summary
+      if (req.aiSummary) {
+        document.getElementById('aiSummaryContent').innerHTML = `
+          <p class="ai-summary-text">${escapeHtml(req.aiSummary)}</p>
+        `;
+      }
+
+      // Helpers list
+      renderHelpers(helpers);
+
+      // Bind action button events
+      bindActionButtons(id, isAuthor);
+
+      lucide.createIcons();
+    }
+
+    function renderHelpers(helpers) {
+      const container = document.getElementById('helpersContent');
+      if (!helpers || helpers.length === 0) {
+        container.innerHTML = '<div class="helpers-empty">No helpers yet. Be the first!</div>';
+        return;
+      }
+
+      container.innerHTML = helpers.map(h => {
+        const helperId = h._id || h.id || h;
+        const name = h.name || 'Helper';
+        const avatar = h.avatar || '';
+        const avatarContent = avatar
+          ? `<span style="font-size:1rem;">${avatar}</span>`
+          : `<i data-lucide="user" style="width:14px;height:14px;"></i>`;
+
+        return `
+          <div class="helper-item">
+            <div class="helper-avatar">${avatarContent}</div>
+            <a href="/profile/${helperId}" class="helper-name">${escapeHtml(name)}</a>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function bindActionButtons(requestId, isAuthor) {
+      // I Can Help
+      const helpBtn = document.getElementById('helpBtn');
+      if (helpBtn) {
+        helpBtn.addEventListener('click', async () => {
+          helpBtn.disabled = true;
+          helpBtn.innerHTML = `
+            <i data-lucide="loader-2" class="spinner" style="width:16px;height:16px;"></i>
+            Sending...
+          `;
+          lucide.createIcons();
+
+          try {
+            await apiFetch(`/api/requests/${requestId}/help`, { method: 'PUT' });
+            showToast('You offered to help! The author has been notified.', 'success');
+            // Reload request to update helpers & buttons
+            loadRequest();
+          } catch (err) {
+            showToast(err.message || 'Failed to offer help', 'error');
+            helpBtn.disabled = false;
+            helpBtn.innerHTML = `
+              <i data-lucide="heart-handshake" style="width:16px;height:16px;"></i>
+              I Can Help
+            `;
+            lucide.createIcons();
+          }
+        });
+      }
+
+      // Mark as Solved
+      const solveBtn = document.getElementById('solveBtn');
+      if (solveBtn) {
+        solveBtn.addEventListener('click', async () => {
+          solveBtn.disabled = true;
+          solveBtn.innerHTML = `
+            <i data-lucide="loader-2" class="spinner" style="width:16px;height:16px;"></i>
+            Updating...
+          `;
+          lucide.createIcons();
+
+          try {
+            await apiFetch(`/api/requests/${requestId}/solve`, { method: 'PUT' });
+            showToast('Request marked as solved!', 'success');
+
+            // Update status badge
+            document.getElementById('requestBadges').innerHTML = `
+              ${statusBadgeHtml('Solved')}
+              ${requestData ? urgencyBadge(requestData.urgency) : ''}
+            `;
+            // Remove action buttons
+            document.getElementById('requestActions').innerHTML = '';
+            lucide.createIcons();
+          } catch (err) {
+            showToast(err.message || 'Failed to update status', 'error');
+            solveBtn.disabled = false;
+            solveBtn.innerHTML = `
+              <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
+              Mark as Solved
+            `;
+            lucide.createIcons();
+          }
+        });
+      }
+
+      // Delete
+      const deleteBtn = document.getElementById('deleteBtn');
+      if (deleteBtn) {
+        deleteBtn.addEventListener('click', () => {
+          showConfirmModal(
+            'Delete Request',
+            'Are you sure you want to delete this request? This action cannot be undone.',
+            async () => {
+              try {
+                await apiFetch(`/api/requests/${requestId}`, { method: 'DELETE' });
+                showToast('Request deleted successfully', 'success');
+                setTimeout(() => {
+                  window.location.href = '/explore';
+                }, 1000);
+              } catch (err) {
+                showToast(err.message || 'Failed to delete request', 'error');
+              }
+            }
+          );
+        });
+      }
+    }
+
+    // --- Confirm Modal ---
+    function showConfirmModal(title, message, onConfirm) {
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(message)}</p>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+            <button class="btn btn-delete" id="modalConfirmBtn">
+              <i data-lucide="trash-2" style="width:14px;height:14px;"></i>
+              Delete
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+      lucide.createIcons();
+
+      overlay.querySelector('#modalCancelBtn').addEventListener('click', () => {
+        overlay.remove();
+      });
+
+      overlay.querySelector('#modalConfirmBtn').addEventListener('click', async () => {
+        const confirmBtn = overlay.querySelector('#modalConfirmBtn');
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = `
+          <i data-lucide="loader-2" class="spinner" style="width:14px;height:14px;"></i>
+          Deleting...
+        `;
+        lucide.createIcons();
+        await onConfirm();
+        overlay.remove();
+      });
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+      });
+    }
+
+    // --- Load AI Suggestions ---
+    async function loadAISuggestions() {
+      const container = document.getElementById('aiSuggestionsContent');
+      try {
+        const data = await apiFetch(`/api/ai/suggestions/${requestId}`);
+        let html = '';
+
+        // Similar Requests
+        const similar = data.similarRequests || [];
+        if (similar.length > 0) {
+          html += `
+            <div class="suggestion-section">
+              <div class="suggestion-section-title">Similar Requests</div>
+              ${similar.map(s => {
+                const sId = s._id || s.id;
+                return `
+                  <div class="suggestion-item">
+                    <i data-lucide="file-text" style="width:14px;height:14px;color:var(--color-text-muted);flex-shrink:0;"></i>
+                    <a href="/request/${sId}">${escapeHtml(s.title || 'Untitled')}</a>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        // Suggested Helpers
+        const suggestedHelpers = data.suggestedHelpers || [];
+        if (suggestedHelpers.length > 0) {
+          html += `
+            <div class="suggestion-section">
+              <div class="suggestion-section-title">Suggested Helpers</div>
+              ${suggestedHelpers.map(h => {
+                const hId = h._id || h.id;
+                const hName = h.name || 'User';
+                const hAvatar = h.avatar || '';
+                const avatarContent = hAvatar
+                  ? `<span style="font-size:0.875rem;">${hAvatar}</span>`
+                  : `<i data-lucide="user" style="width:12px;height:12px;"></i>`;
+                return `
+                  <div class="suggestion-helper">
+                    <div class="suggestion-helper-info">
+                      <div class="suggestion-helper-avatar">${avatarContent}</div>
+                      <span class="suggestion-helper-name">${escapeHtml(hName)}</span>
+                    </div>
+                    <a href="/messages?user=${hId}&request=${requestId}" class="btn btn-secondary btn-sm" style="font-size:0.6875rem;padding:0.25rem 0.625rem;">
+                      <i data-lucide="message-circle" style="width:12px;height:12px;"></i>
+                      Message
+                    </a>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+        }
+
+        if (!html) {
+          html = '<span class="ai-summary-empty">No suggestions available yet.</span>';
+        }
+
+        container.innerHTML = html;
+        lucide.createIcons();
+      } catch (err) {
+        container.innerHTML = '<span class="ai-summary-empty">AI suggestions unavailable.</span>';
+      }
+    }
+
+    // --- Fetch Notification Count ---
+    async function loadNotifCount() {
+      try {
+        const data = await apiFetch('/api/notifications?limit=1');
+        const unreadCount = data.unreadCount || 0;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    // --- Init ---
+    loadRequest();
+    loadNotifCount();
+  </script>
+
+</body>
+</html>

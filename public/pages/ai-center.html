@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - AI Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .ai-center-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Page Header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .page-header p {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Stats Overview */
+    .ai-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .ai-stat-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.875rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .ai-stat-card:hover {
+      border-color: #3a3a5c;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .ai-stat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .ai-stat-icon.purple { background: rgba(168, 85, 247, 0.15); color: #a855f7; }
+    .ai-stat-icon.blue { background: var(--color-primary-alpha); color: var(--color-primary); }
+    .ai-stat-icon.green { background: rgba(16, 185, 129, 0.15); color: var(--color-success); }
+    .ai-stat-icon.orange { background: rgba(245, 158, 11, 0.15); color: var(--color-warning); }
+
+    .ai-stat-value {
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+
+    .ai-stat-label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Two Column Layout */
+    .ai-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .left-column, .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .section-card-header {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .section-card-body {
+      padding: 1.25rem;
+    }
+
+    /* ---- Bar Chart (CSS-based) ---- */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+    }
+
+    .bar-chart-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .bar-chart-label {
+      width: 110px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--color-text-secondary);
+      text-align: right;
+      flex-shrink: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-chart-track {
+      flex: 1;
+      height: 24px;
+      background: var(--color-surface-hover);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-chart-fill {
+      height: 100%;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(90deg, var(--color-primary), #818cf8);
+      transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.5rem;
+      min-width: 30px;
+    }
+
+    .bar-chart-value {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ---- Skill Cloud ---- */
+    .skill-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .skill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.375rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      background: var(--color-surface-hover);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+      transition: all var(--transition);
+    }
+
+    .skill-tag:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .skill-tag .skill-count {
+      font-size: 0.6875rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--color-primary);
+      padding: 0.0625rem 0.375rem;
+      border-radius: 9999px;
+    }
+
+    /* ---- Activity Bars (7-day mini chart) ---- */
+    .activity-mini-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.375rem;
+      height: 100px;
+      padding-top: 0.5rem;
+    }
+
+    .activity-bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .activity-bar {
+      width: 100%;
+      max-width: 36px;
+      border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+      background: linear-gradient(180deg, var(--color-primary), rgba(99, 102, 241, 0.4));
+      transition: height 0.6s ease;
+      min-height: 4px;
+    }
+
+    .activity-bar-label {
+      font-size: 0.625rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    /* ---- Suggestion Cards ---- */
+    .suggestion-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .suggestion-item {
+      padding: 0.875rem;
+      background: var(--color-surface-hover);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      transition: border-color var(--transition), transform var(--transition);
+      cursor: pointer;
+    }
+
+    .suggestion-item:hover {
+      border-color: var(--color-primary);
+      transform: translateX(4px);
+    }
+
+    .suggestion-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .suggestion-desc {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      line-height: 1.45;
+    }
+
+    .suggestion-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.375rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ---- Skill Gap ---- */
+    .skill-gap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .skill-gap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .skill-gap-item:last-child {
+      border-bottom: none;
+    }
+
+    .skill-gap-name {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--color-text);
+    }
+
+    .skill-gap-status {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.1875rem 0.5rem;
+      border-radius: 9999px;
+    }
+
+    .skill-gap-status.have {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--color-success);
+    }
+
+    .skill-gap-status.learn {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+    }
+
+    /* ---- Quick Tips ---- */
+    .tips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.625rem;
+    }
+
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.625rem;
+      padding: 0.75rem;
+      background: rgba(99, 102, 241, 0.04);
+      border: 1px solid rgba(99, 102, 241, 0.1);
+      border-radius: var(--radius);
+    }
+
+    .tip-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-sm);
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .tip-text {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Skeletons */
+    .skeleton-line {
+      background: var(--color-surface-hover);
+      border-radius: var(--radius-sm);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-stat-card {
+      height: 80px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-section {
+      height: 200px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Empty state */
+    .section-empty {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 1024px) {
+      .ai-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .ai-stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .page-header h1 {
+        font-size: 1.375rem;
+      }
+
+      .bar-chart-label {
+        width: 80px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link active">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/notifications" class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </a>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- AI Center Content -->
+  <main class="ai-center-page">
+    <div class="container">
+
+      <!-- Page Header -->
+      <div class="page-header fade-in">
+        <h1>
+          <i data-lucide="sparkles" style="width:28px;height:28px;color:var(--color-primary);"></i>
+          AI Center
+        </h1>
+        <p>AI-powered insights and analytics</p>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="ai-stats-grid" id="statsGrid">
+        <div class="ai-stat-card">
+          <div class="ai-stat-icon purple">
+            <i data-lucide="trending-up" style="width:22px;height:22px;"></i>
+          </div>
+          <div>
+            <div class="ai-stat-value" id="statTrendingCategory">
+              <div class="skeleton-line" style="width:80px;height:22px;"></div>
+            </div>
+            <div class="ai-stat-label">Trending Category</div>
+          </div>
+        </div>
+        <div class="ai-stat-card">
+          <div class="ai-stat-icon blue">
+            <i data-lucide="zap" style="width:22px;height:22px;"></i>
+          </div>
+          <div>
+            <div class="ai-stat-value" id="statMostNeededSkill">
+              <div class="skeleton-line" style="width:80px;height:22px;"></div>
+            </div>
+            <div class="ai-stat-label">Most Needed Skill</div>
+          </div>
+        </div>
+        <div class="ai-stat-card">
+          <div class="ai-stat-icon green">
+            <i data-lucide="folder-open" style="width:22px;height:22px;"></i>
+          </div>
+          <div>
+            <div class="ai-stat-value" id="statActiveRequests">
+              <div class="skeleton-line" style="width:48px;height:22px;"></div>
+            </div>
+            <div class="ai-stat-label">Active Requests</div>
+          </div>
+        </div>
+        <div class="ai-stat-card">
+          <div class="ai-stat-icon orange">
+            <i data-lucide="heart-pulse" style="width:22px;height:22px;"></i>
+          </div>
+          <div>
+            <div class="ai-stat-value" id="statHealthScore">
+              <div class="skeleton-line" style="width:48px;height:22px;"></div>
+            </div>
+            <div class="ai-stat-label">Community Health</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="ai-grid">
+
+        <!-- Left Column -->
+        <div class="left-column">
+
+          <!-- Trending Categories -->
+          <div class="section-card" id="trendingCategoriesCard">
+            <div class="section-card-header">
+              <i data-lucide="bar-chart-3" style="width:18px;height:18px;color:var(--color-primary);"></i>
+              Trending Categories
+            </div>
+            <div class="section-card-body" id="trendingCategoriesBody">
+              <div class="skeleton-line" style="width:100%;height:24px;margin-bottom:0.875rem;"></div>
+              <div class="skeleton-line" style="width:85%;height:24px;margin-bottom:0.875rem;"></div>
+              <div class="skeleton-line" style="width:60%;height:24px;margin-bottom:0.875rem;"></div>
+              <div class="skeleton-line" style="width:45%;height:24px;margin-bottom:0.875rem;"></div>
+              <div class="skeleton-line" style="width:30%;height:24px;"></div>
+            </div>
+          </div>
+
+          <!-- Most Needed Skills -->
+          <div class="section-card" id="neededSkillsCard">
+            <div class="section-card-header">
+              <i data-lucide="wrench" style="width:18px;height:18px;color:var(--color-warning);"></i>
+              Most Needed Skills
+            </div>
+            <div class="section-card-body" id="neededSkillsBody">
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <div class="skeleton-line" style="width:80px;height:30px;border-radius:9999px;"></div>
+                <div class="skeleton-line" style="width:100px;height:30px;border-radius:9999px;"></div>
+                <div class="skeleton-line" style="width:70px;height:30px;border-radius:9999px;"></div>
+                <div class="skeleton-line" style="width:90px;height:30px;border-radius:9999px;"></div>
+                <div class="skeleton-line" style="width:60px;height:30px;border-radius:9999px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Community Trends (7-day) -->
+          <div class="section-card" id="communityTrendsCard">
+            <div class="section-card-header">
+              <i data-lucide="activity" style="width:18px;height:18px;color:var(--color-success);"></i>
+              Community Trends
+              <span style="margin-left:auto;font-size:0.75rem;font-weight:400;color:var(--color-text-muted);">Last 7 days</span>
+            </div>
+            <div class="section-card-body" id="communityTrendsBody">
+              <div style="display:flex;align-items:flex-end;gap:0.375rem;height:100px;">
+                <div class="skeleton-line" style="flex:1;height:40%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+                <div class="skeleton-line" style="flex:1;height:60%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+                <div class="skeleton-line" style="flex:1;height:80%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+                <div class="skeleton-line" style="flex:1;height:50%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+                <div class="skeleton-line" style="flex:1;height:70%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+                <div class="skeleton-line" style="flex:1;height:90%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+                <div class="skeleton-line" style="flex:1;height:55%;border-radius:var(--radius-sm) var(--radius-sm) 0 0;"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+
+          <!-- Personalized Suggestions -->
+          <div class="section-card" id="suggestionsCard">
+            <div class="section-card-header">
+              <i data-lucide="lightbulb" style="width:18px;height:18px;color:#fbbf24;"></i>
+              Personalized Suggestions
+            </div>
+            <div class="section-card-body" id="suggestionsBody">
+              <div class="skeleton-line" style="width:100%;height:70px;margin-bottom:0.75rem;border-radius:var(--radius);"></div>
+              <div class="skeleton-line" style="width:100%;height:70px;margin-bottom:0.75rem;border-radius:var(--radius);"></div>
+              <div class="skeleton-line" style="width:100%;height:70px;border-radius:var(--radius);"></div>
+            </div>
+          </div>
+
+          <!-- Skill Gap Analysis -->
+          <div class="section-card" id="skillGapCard">
+            <div class="section-card-header">
+              <i data-lucide="git-compare" style="width:18px;height:18px;color:#a855f7;"></i>
+              Skill Gap Analysis
+            </div>
+            <div class="section-card-body" id="skillGapBody">
+              <div class="skeleton-line" style="width:100%;height:18px;margin-bottom:0.625rem;"></div>
+              <div class="skeleton-line" style="width:100%;height:18px;margin-bottom:0.625rem;"></div>
+              <div class="skeleton-line" style="width:100%;height:18px;margin-bottom:0.625rem;"></div>
+              <div class="skeleton-line" style="width:100%;height:18px;"></div>
+            </div>
+          </div>
+
+          <!-- Quick Tips -->
+          <div class="section-card" id="quickTipsCard">
+            <div class="section-card-header">
+              <i data-lucide="brain" style="width:18px;height:18px;color:var(--color-primary);"></i>
+              Quick Tips
+            </div>
+            <div class="section-card-body" id="quickTipsBody">
+              <div class="skeleton-line" style="width:100%;height:56px;margin-bottom:0.625rem;border-radius:var(--radius);"></div>
+              <div class="skeleton-line" style="width:100%;height:56px;margin-bottom:0.625rem;border-radius:var(--radius);"></div>
+              <div class="skeleton-line" style="width:100%;height:56px;border-radius:var(--radius);"></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days}d ago`;
+      return `${Math.floor(days / 7)}w ago`;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- Render: Stats Overview ---
+    function renderStats(data) {
+      document.getElementById('statTrendingCategory').textContent = data.trendingCategory || 'N/A';
+      document.getElementById('statMostNeededSkill').textContent = data.mostNeededSkill || 'N/A';
+      document.getElementById('statActiveRequests').textContent = data.activeRequests ?? 0;
+      document.getElementById('statHealthScore').textContent = data.communityHealthScore != null
+        ? `${data.communityHealthScore}%`
+        : 'N/A';
+    }
+
+    // --- Render: Trending Categories Bar Chart ---
+    function renderTrendingCategories(categories) {
+      const body = document.getElementById('trendingCategoriesBody');
+
+      if (!categories || categories.length === 0) {
+        body.innerHTML = '<div class="section-empty">No category data available yet.</div>';
+        return;
+      }
+
+      const maxCount = Math.max(...categories.map(c => c.count || 0), 1);
+
+      body.innerHTML = `
+        <div class="bar-chart">
+          ${categories.map(cat => {
+            const pct = Math.round(((cat.count || 0) / maxCount) * 100);
+            return `
+              <div class="bar-chart-item">
+                <div class="bar-chart-label">${escapeHtml(cat.name || cat.category || 'Unknown')}</div>
+                <div class="bar-chart-track">
+                  <div class="bar-chart-fill" style="width:${pct}%;">
+                    <span class="bar-chart-value">${cat.count || 0}</span>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- Render: Needed Skills Cloud ---
+    function renderNeededSkills(skills) {
+      const body = document.getElementById('neededSkillsBody');
+
+      if (!skills || skills.length === 0) {
+        body.innerHTML = '<div class="section-empty">No skill data available yet.</div>';
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="skill-cloud">
+          ${skills.map(skill => {
+            const name = typeof skill === 'string' ? skill : (skill.name || skill.skill || 'Unknown');
+            const count = typeof skill === 'object' ? (skill.count || skill.demand || 0) : '';
+            return `
+              <span class="skill-tag">
+                ${escapeHtml(name)}
+                ${count ? `<span class="skill-count">${count}</span>` : ''}
+              </span>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- Render: Community Trends (7-day bar chart) ---
+    function renderCommunityTrends(trends) {
+      const body = document.getElementById('communityTrendsBody');
+      const dayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+      if (!trends || trends.length === 0) {
+        // Generate placeholder data
+        trends = dayLabels.map((d, i) => ({ day: d, count: 0 }));
+      }
+
+      const maxVal = Math.max(...trends.map(t => t.count || t.value || 0), 1);
+
+      body.innerHTML = `
+        <div class="activity-mini-chart">
+          ${trends.map((t, i) => {
+            const val = t.count || t.value || 0;
+            const heightPct = Math.max((val / maxVal) * 100, 4);
+            const label = t.day || t.label || dayLabels[i] || '';
+            return `
+              <div class="activity-bar-col">
+                <div class="activity-bar" style="height:${heightPct}%;"></div>
+                <span class="activity-bar-label">${escapeHtml(label)}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // --- Render: Personalized Suggestions ---
+    function renderSuggestions(suggestions) {
+      const body = document.getElementById('suggestionsBody');
+
+      if (!suggestions || suggestions.length === 0) {
+        body.innerHTML = `
+          <div class="section-empty">
+            <i data-lucide="lightbulb" style="width:32px;height:32px;margin-bottom:0.5rem;color:var(--color-text-muted);"></i>
+            <p>No personalized suggestions yet. Add skills to your profile to get matched.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="suggestion-list">
+          ${suggestions.map(s => {
+            const id = s._id || s.id || '#';
+            const title = s.title || 'Help request';
+            const desc = s.description || s.reason || '';
+            const category = s.category || '';
+            return `
+              <div class="suggestion-item" onclick="window.location.href='/request/${id}'">
+                <div class="suggestion-title">
+                  <i data-lucide="arrow-right-circle" style="width:14px;height:14px;color:var(--color-primary);flex-shrink:0;"></i>
+                  ${escapeHtml(title)}
+                </div>
+                ${desc ? `<div class="suggestion-desc">${escapeHtml(desc.substring(0, 120))}${desc.length > 120 ? '...' : ''}</div>` : ''}
+                <div class="suggestion-meta">
+                  ${category ? `<span class="tag tag-sm">${escapeHtml(category)}</span>` : ''}
+                  ${s.createdAt ? `<span>${timeAgo(s.createdAt)}</span>` : ''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Render: Skill Gap Analysis ---
+    function renderSkillGap(userSkills, neededSkills) {
+      const body = document.getElementById('skillGapBody');
+
+      const userSkillSet = new Set((userSkills || []).map(s => (typeof s === 'string' ? s : s.name || '').toLowerCase()));
+
+      const allNeeded = (neededSkills || []).map(s => typeof s === 'string' ? s : (s.name || s.skill || ''));
+
+      if (allNeeded.length === 0) {
+        body.innerHTML = '<div class="section-empty">No skill gap data available yet.</div>';
+        return;
+      }
+
+      body.innerHTML = `
+        <div class="skill-gap-list">
+          ${allNeeded.map(skill => {
+            const hasSkill = userSkillSet.has(skill.toLowerCase());
+            return `
+              <div class="skill-gap-item">
+                <span class="skill-gap-name">
+                  <i data-lucide="${hasSkill ? 'check-circle-2' : 'circle'}" style="width:14px;height:14px;vertical-align:middle;margin-right:0.375rem;color:${hasSkill ? 'var(--color-success)' : 'var(--color-text-muted)'};"></i>
+                  ${escapeHtml(skill)}
+                </span>
+                <span class="skill-gap-status ${hasSkill ? 'have' : 'learn'}">${hasSkill ? 'You have this' : 'Learn this'}</span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Render: Quick Tips ---
+    function renderQuickTips(tips) {
+      const body = document.getElementById('quickTipsBody');
+
+      const defaultTips = [
+        'Users who list more skills on their profile receive 3x more help match suggestions.',
+        'The most in-demand skills change weekly. Check back often to stay relevant.',
+        'Helping others boosts your trust score, which increases your visibility in the community.'
+      ];
+
+      const tipList = (tips && tips.length > 0) ? tips : defaultTips;
+
+      body.innerHTML = `
+        <div class="tips-list">
+          ${tipList.map((tip, i) => {
+            const text = typeof tip === 'string' ? tip : (tip.text || tip.message || '');
+            const icons = ['lightbulb', 'trending-up', 'shield-check', 'target', 'zap'];
+            const icon = icons[i % icons.length];
+            return `
+              <div class="tip-item">
+                <div class="tip-icon">
+                  <i data-lucide="${icon}" style="width:14px;height:14px;"></i>
+                </div>
+                <div class="tip-text">${escapeHtml(text)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    // --- Fetch Notification Count ---
+    async function loadNotifCount() {
+      try {
+        const data = await apiFetch('/api/notifications?limit=1');
+        const unreadCount = data.unreadCount || 0;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    // --- Initialize AI Center ---
+    async function initAICenter() {
+      try {
+        const [insightsResult, userResult] = await Promise.allSettled([
+          apiFetch('/api/ai/insights'),
+          apiFetch('/api/auth/me')
+        ]);
+
+        const data = insightsResult.status === 'fulfilled' ? insightsResult.value : {};
+        const currentUser = userResult.status === 'fulfilled' ? (userResult.value.user || userResult.value) : null;
+
+        // Update nav avatar
+        if (currentUser && currentUser.avatar) {
+          const navAv = document.getElementById('navAvatar');
+          navAv.innerHTML = '';
+          navAv.textContent = currentUser.avatar;
+          navAv.style.fontSize = '1.25rem';
+        }
+
+        // Render stats
+        renderStats(data);
+
+        // Render trending categories
+        renderTrendingCategories(data.trendingCategories || data.categories || []);
+
+        // Render needed skills
+        renderNeededSkills(data.neededSkills || data.mostNeededSkills || []);
+
+        // Render community trends
+        renderCommunityTrends(data.communityTrends || data.activityTrends || []);
+
+        // Render personalized suggestions
+        renderSuggestions(data.suggestions || data.personalizedSuggestions || []);
+
+        // Render skill gap
+        const userSkills = currentUser ? (currentUser.skills || []) : [];
+        const topNeeded = data.neededSkills || data.mostNeededSkills || [];
+        renderSkillGap(userSkills, topNeeded);
+
+        // Render quick tips
+        renderQuickTips(data.tips || data.quickTips || []);
+
+        lucide.createIcons();
+      } catch (err) {
+        showToast('Failed to load AI insights', 'error');
+
+        // Render fallback states
+        document.getElementById('statTrendingCategory').textContent = 'N/A';
+        document.getElementById('statMostNeededSkill').textContent = 'N/A';
+        document.getElementById('statActiveRequests').textContent = '--';
+        document.getElementById('statHealthScore').textContent = '--';
+
+        document.getElementById('trendingCategoriesBody').innerHTML = '<div class="section-empty">Could not load data.</div>';
+        document.getElementById('neededSkillsBody').innerHTML = '<div class="section-empty">Could not load data.</div>';
+        document.getElementById('communityTrendsBody').innerHTML = '<div class="section-empty">Could not load data.</div>';
+        document.getElementById('suggestionsBody').innerHTML = '<div class="section-empty">Could not load data.</div>';
+        document.getElementById('skillGapBody').innerHTML = '<div class="section-empty">Could not load data.</div>';
+
+        renderQuickTips([]);
+      }
+    }
+
+    // --- Init ---
+    initAICenter();
+    loadNotifCount();
+  </script>
+
+</body>
+</html>

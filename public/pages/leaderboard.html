@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Leaderboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .leaderboard-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Page Header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+
+    .page-header p {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Layout */
+    .leaderboard-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* ---- Top 3 Section ---- */
+    .top3-section {
+      margin-bottom: 2rem;
+    }
+
+    .top3-grid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 1.25rem;
+    }
+
+    .top3-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem 1.25rem;
+      text-align: center;
+      flex: 1;
+      max-width: 220px;
+      transition: transform var(--transition), box-shadow var(--transition);
+      position: relative;
+    }
+
+    .top3-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Rank 1 - center card elevated */
+    .top3-card.rank-1 {
+      border-color: #fbbf24;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.15), 0 0 60px rgba(251, 191, 36, 0.05);
+      padding: 2rem 1.25rem;
+      transform: translateY(-12px);
+      max-width: 240px;
+    }
+
+    .top3-card.rank-1:hover {
+      transform: translateY(-18px);
+      box-shadow: 0 0 30px rgba(251, 191, 36, 0.25), 0 8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .top3-medal {
+      font-size: 2.5rem;
+      line-height: 1;
+      margin-bottom: 0.75rem;
+    }
+
+    .rank-1 .top3-medal {
+      font-size: 3rem;
+    }
+
+    .top3-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      margin: 0 auto 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      border: 3px solid var(--color-border);
+      background: var(--color-surface-hover);
+    }
+
+    .rank-1 .top3-avatar {
+      width: 80px;
+      height: 80px;
+      font-size: 2rem;
+      border-color: #fbbf24;
+    }
+
+    .rank-2 .top3-avatar {
+      border-color: #94a3b8;
+    }
+
+    .rank-3 .top3-avatar {
+      border-color: #cd7f32;
+    }
+
+    .top3-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 0.25rem;
+      cursor: pointer;
+    }
+
+    .top3-name:hover {
+      color: var(--color-primary);
+    }
+
+    .top3-points {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .rank-1 .top3-points { color: #fbbf24; }
+    .rank-2 .top3-points { color: #94a3b8; }
+    .rank-3 .top3-points { color: #cd7f32; }
+
+    .top3-points span {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+    }
+
+    .top3-help {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    /* ---- Full Leaderboard Table ---- */
+    .leaderboard-table-wrap {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .leaderboard-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .leaderboard-table thead th {
+      padding: 0.875rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--color-text-muted);
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+      background: rgba(26, 26, 46, 0.5);
+    }
+
+    .leaderboard-table tbody tr {
+      border-bottom: 1px solid var(--color-border);
+      transition: background var(--transition);
+    }
+
+    .leaderboard-table tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    .leaderboard-table tbody tr:hover {
+      background: var(--color-surface-hover);
+    }
+
+    .leaderboard-table tbody tr.current-user-row {
+      background: rgba(99, 102, 241, 0.06);
+      border-left: 3px solid var(--color-primary);
+    }
+
+    .leaderboard-table tbody td {
+      padding: 0.75rem 1rem;
+      font-size: 0.875rem;
+      color: var(--color-text);
+      vertical-align: middle;
+    }
+
+    .rank-cell {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      width: 60px;
+      text-align: center;
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .user-cell-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-surface-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      border: 2px solid var(--color-border);
+    }
+
+    .user-cell-name {
+      font-weight: 600;
+      color: var(--color-text);
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+
+    .user-cell-name:hover {
+      color: var(--color-primary);
+    }
+
+    .points-cell {
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .trust-bar-wrap {
+      width: 80px;
+      height: 6px;
+      background: var(--color-surface-hover);
+      border-radius: 9999px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+
+    .trust-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: var(--color-primary);
+      transition: width 0.5s ease;
+    }
+
+    .trust-score-val {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      font-weight: 500;
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* ---- Sidebar ---- */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .sidebar-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .sidebar-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Your Ranking Card */
+    .your-rank-display {
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    .your-rank-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .your-rank-label {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .your-rank-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .your-rank-stat {
+      text-align: center;
+      padding: 0.625rem;
+      background: var(--color-surface-hover);
+      border-radius: var(--radius);
+    }
+
+    .your-rank-stat-value {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .your-rank-stat-label {
+      font-size: 0.6875rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* How to Earn Points Card */
+    .earn-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .earn-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.875rem;
+    }
+
+    .earn-list li:last-child {
+      border-bottom: none;
+    }
+
+    .earn-action {
+      color: var(--color-text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .earn-points {
+      font-weight: 700;
+      color: var(--color-success);
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    /* Skeletons */
+    .skeleton-top3 {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .skeleton-top3-card {
+      flex: 1;
+      max-width: 220px;
+      height: 240px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-top3-card:nth-child(2) {
+      max-width: 240px;
+      height: 280px;
+    }
+
+    .skeleton-table-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .skeleton-line {
+      background: var(--color-surface-hover);
+      border-radius: var(--radius-sm);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    @media (max-width: 1024px) {
+      .leaderboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top3-grid {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .top3-card.rank-1 {
+        transform: none;
+        order: -1;
+      }
+
+      .top3-card.rank-1:hover {
+        transform: translateY(-4px);
+      }
+
+      .top3-card {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .leaderboard-table-wrap {
+        overflow-x: auto;
+      }
+
+      .leaderboard-table {
+        min-width: 600px;
+      }
+
+      .page-header h1 {
+        font-size: 1.375rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link active">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/notifications" class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </a>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Leaderboard Content -->
+  <main class="leaderboard-page">
+    <div class="container">
+
+      <!-- Page Header -->
+      <div class="page-header fade-in">
+        <h1>
+          <i data-lucide="trophy" style="width:28px;height:28px;color:#fbbf24;"></i>
+          Leaderboard
+        </h1>
+        <p>Top community contributors</p>
+      </div>
+
+      <!-- Top 3 Section (skeleton initially) -->
+      <div id="top3Section">
+        <div class="skeleton-top3">
+          <div class="skeleton-top3-card"></div>
+          <div class="skeleton-top3-card"></div>
+          <div class="skeleton-top3-card"></div>
+        </div>
+      </div>
+
+      <!-- Main Layout -->
+      <div class="leaderboard-layout">
+
+        <!-- Left: Full Leaderboard Table -->
+        <div>
+          <div id="leaderboardTableWrap">
+            <!-- Skeleton Loading -->
+            <div class="leaderboard-table-wrap">
+              <div class="skeleton-table-row">
+                <div class="skeleton-line" style="width:40px;height:14px;"></div>
+                <div class="skeleton-line" style="width:36px;height:36px;border-radius:50%;"></div>
+                <div class="skeleton-line" style="width:120px;height:14px;"></div>
+                <div class="skeleton-line" style="width:50px;height:14px;margin-left:auto;"></div>
+              </div>
+              <div class="skeleton-table-row">
+                <div class="skeleton-line" style="width:40px;height:14px;"></div>
+                <div class="skeleton-line" style="width:36px;height:36px;border-radius:50%;"></div>
+                <div class="skeleton-line" style="width:100px;height:14px;"></div>
+                <div class="skeleton-line" style="width:50px;height:14px;margin-left:auto;"></div>
+              </div>
+              <div class="skeleton-table-row">
+                <div class="skeleton-line" style="width:40px;height:14px;"></div>
+                <div class="skeleton-line" style="width:36px;height:36px;border-radius:50%;"></div>
+                <div class="skeleton-line" style="width:140px;height:14px;"></div>
+                <div class="skeleton-line" style="width:50px;height:14px;margin-left:auto;"></div>
+              </div>
+              <div class="skeleton-table-row">
+                <div class="skeleton-line" style="width:40px;height:14px;"></div>
+                <div class="skeleton-line" style="width:36px;height:36px;border-radius:50%;"></div>
+                <div class="skeleton-line" style="width:110px;height:14px;"></div>
+                <div class="skeleton-line" style="width:50px;height:14px;margin-left:auto;"></div>
+              </div>
+              <div class="skeleton-table-row">
+                <div class="skeleton-line" style="width:40px;height:14px;"></div>
+                <div class="skeleton-line" style="width:36px;height:36px;border-radius:50%;"></div>
+                <div class="skeleton-line" style="width:130px;height:14px;"></div>
+                <div class="skeleton-line" style="width:50px;height:14px;margin-left:auto;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <div class="sidebar-stack">
+
+          <!-- Your Ranking Card -->
+          <div class="sidebar-card" id="yourRankingCard">
+            <div class="sidebar-card-title">
+              <i data-lucide="hash" style="width:18px;height:18px;color:var(--color-primary);"></i>
+              Your Ranking
+            </div>
+            <div class="your-rank-display">
+              <div class="your-rank-number" id="yourRankNumber">
+                <div class="skeleton-line" style="width:48px;height:36px;margin:0 auto;"></div>
+              </div>
+              <div class="your-rank-label" id="yourRankLabel">Loading...</div>
+              <div class="your-rank-stats" id="yourRankStats">
+                <div class="your-rank-stat">
+                  <div class="your-rank-stat-value" id="yourPoints">--</div>
+                  <div class="your-rank-stat-label">Points</div>
+                </div>
+                <div class="your-rank-stat">
+                  <div class="your-rank-stat-value" id="yourHelpGiven">--</div>
+                  <div class="your-rank-stat-label">Help Given</div>
+                </div>
+                <div class="your-rank-stat">
+                  <div class="your-rank-stat-value" id="yourTrustScore">--</div>
+                  <div class="your-rank-stat-label">Trust Score</div>
+                </div>
+                <div class="your-rank-stat">
+                  <div class="your-rank-stat-value" id="yourBadges">--</div>
+                  <div class="your-rank-stat-label">Badges</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- How to Earn Points Card -->
+          <div class="sidebar-card">
+            <div class="sidebar-card-title">
+              <i data-lucide="star" style="width:18px;height:18px;color:#fbbf24;"></i>
+              How to Earn Points
+            </div>
+            <ul class="earn-list">
+              <li>
+                <span class="earn-action">
+                  <i data-lucide="heart-handshake" style="width:16px;height:16px;color:var(--color-primary);"></i>
+                  Help someone
+                </span>
+                <span class="earn-points">+10 pts</span>
+              </li>
+              <li>
+                <span class="earn-action">
+                  <i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--color-success);"></i>
+                  Get request solved
+                </span>
+                <span class="earn-points">+5 pts</span>
+              </li>
+              <li>
+                <span class="earn-action">
+                  <i data-lucide="message-circle" style="width:16px;height:16px;color:var(--color-primary);"></i>
+                  Send helpful message
+                </span>
+                <span class="earn-points">+2 pts</span>
+              </li>
+              <li>
+                <span class="earn-action">
+                  <i data-lucide="plus-circle" style="width:16px;height:16px;color:var(--color-warning);"></i>
+                  Create a request
+                </span>
+                <span class="earn-points">+3 pts</span>
+              </li>
+              <li>
+                <span class="earn-action">
+                  <i data-lucide="award" style="width:16px;height:16px;color:#a855f7;"></i>
+                  Earn a badge
+                </span>
+                <span class="earn-points">+15 pts</span>
+              </li>
+              <li>
+                <span class="earn-action">
+                  <i data-lucide="user-plus" style="width:16px;height:16px;color:var(--color-text-muted);"></i>
+                  Complete profile
+                </span>
+                <span class="earn-points">+20 pts</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- State ---
+    let currentUserId = null;
+
+    // --- Render Top 3 ---
+    function renderTop3(users) {
+      const top = users.slice(0, 3);
+      if (top.length === 0) return '';
+
+      // Reorder: index 0 = rank 2 (left), index 1 = rank 1 (center), index 2 = rank 3 (right)
+      const ordered = [];
+      if (top[1]) ordered.push({ user: top[1], rank: 2 });
+      if (top[0]) ordered.push({ user: top[0], rank: 1 });
+      if (top[2]) ordered.push({ user: top[2], rank: 3 });
+
+      const medals = { 1: '\u{1F947}', 2: '\u{1F948}', 3: '\u{1F949}' };
+      const colorMap = { 1: '#fbbf24', 2: '#94a3b8', 3: '#cd7f32' };
+
+      return `
+        <div class="top3-section">
+          <div class="top3-grid">
+            ${ordered.map(({ user, rank }) => {
+              const id = user._id || user.id;
+              const avatar = user.avatar || '';
+              const avatarContent = avatar
+                ? `<span>${avatar}</span>`
+                : `<i data-lucide="user" style="width:24px;height:24px;color:${colorMap[rank]};"></i>`;
+              return `
+                <div class="top3-card rank-${rank}">
+                  <div class="top3-medal">${medals[rank]}</div>
+                  <div class="top3-avatar">${avatarContent}</div>
+                  <div class="top3-name" onclick="window.location.href='/profile/${id}'">${escapeHtml(user.name || 'User')}</div>
+                  <div class="top3-points">${user.points ?? 0} <span>pts</span></div>
+                  <div class="top3-help">
+                    <i data-lucide="heart-handshake" style="width:14px;height:14px;"></i>
+                    ${user.helpGiven ?? 0} helped
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Render Full Table ---
+    function renderLeaderboardTable(users) {
+      if (users.length === 0) {
+        return `
+          <div class="leaderboard-table-wrap" style="padding:3rem;text-align:center;">
+            <i data-lucide="users" style="width:48px;height:48px;color:var(--color-text-muted);margin-bottom:1rem;"></i>
+            <h3 style="font-size:1.125rem;font-weight:600;margin-bottom:0.5rem;">No users yet</h3>
+            <p style="font-size:0.875rem;color:var(--color-text-secondary);">The leaderboard will populate as the community grows.</p>
+          </div>
+        `;
+      }
+
+      const rankEmojis = { 1: '\u{1F947}', 2: '\u{1F948}', 3: '\u{1F949}' };
+
+      const rows = users.map((user, index) => {
+        const rank = index + 1;
+        const id = user._id || user.id;
+        const isCurrentUser = id === currentUserId;
+        const avatar = user.avatar || '';
+        const avatarContent = avatar
+          ? `<span style="font-size:1rem;">${avatar}</span>`
+          : `<i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>`;
+        const rankDisplay = rankEmojis[rank] || rank;
+        const trustScore = user.trustScore ?? 0;
+        const trustColor = trustScore >= 80 ? 'var(--color-success)' : trustScore >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
+
+        return `
+          <tr class="${isCurrentUser ? 'current-user-row' : ''}">
+            <td class="rank-cell">${rankDisplay}</td>
+            <td>
+              <div class="user-cell">
+                <div class="user-cell-avatar">${avatarContent}</div>
+                <span class="user-cell-name" onclick="window.location.href='/profile/${id}'">${escapeHtml(user.name || 'User')}</span>
+              </div>
+            </td>
+            <td class="points-cell">${user.points ?? 0}</td>
+            <td>${user.helpGiven ?? 0}</td>
+            <td>
+              <div class="trust-bar-wrap">
+                <div class="trust-bar-fill" style="width:${trustScore}%;background:${trustColor};"></div>
+              </div>
+              <span class="trust-score-val">${trustScore}</span>
+            </td>
+            <td>
+              <span class="badge-count">
+                <i data-lucide="award" style="width:14px;height:14px;color:#a855f7;"></i>
+                ${user.badges?.length ?? user.badgeCount ?? 0}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="leaderboard-table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th style="text-align:center;">Rank</th>
+                <th>User</th>
+                <th>Points</th>
+                <th>Help Given</th>
+                <th>Trust Score</th>
+                <th>Badges</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // --- Update Your Ranking Sidebar ---
+    function updateYourRanking(users, currentUser) {
+      if (!currentUser) return;
+
+      const userId = currentUser._id || currentUser.id;
+      currentUserId = userId;
+
+      const rankIndex = users.findIndex(u => String(u._id || u.id) === String(userId));
+      const rank = rankIndex >= 0 ? rankIndex + 1 : '--';
+      const userInList = rankIndex >= 0 ? users[rankIndex] : currentUser;
+
+      document.getElementById('yourRankNumber').textContent = `#${rank}`;
+      document.getElementById('yourRankLabel').textContent = rank !== '--'
+        ? `out of ${users.length} contributors`
+        : 'Not yet ranked';
+      document.getElementById('yourPoints').textContent = userInList.points ?? 0;
+      document.getElementById('yourHelpGiven').textContent = userInList.helpGiven ?? 0;
+      document.getElementById('yourTrustScore').textContent = userInList.trustScore ?? 0;
+      document.getElementById('yourBadges').textContent = userInList.badges?.length ?? userInList.badgeCount ?? 0;
+    }
+
+    // --- Fetch Notification Count ---
+    async function loadNotifCount() {
+      try {
+        const data = await apiFetch('/api/notifications?limit=1');
+        const unreadCount = data.unreadCount || 0;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    // --- Initialize Leaderboard ---
+    async function initLeaderboard() {
+      try {
+        const [leaderboardData, userData] = await Promise.allSettled([
+          apiFetch('/api/users/leaderboard'),
+          apiFetch('/api/auth/me')
+        ]);
+
+        const users = leaderboardData.status === 'fulfilled'
+          ? (leaderboardData.value.users || leaderboardData.value || [])
+          : [];
+
+        const currentUser = userData.status === 'fulfilled'
+          ? (userData.value.user || userData.value)
+          : null;
+
+        // Render top 3
+        const top3Section = document.getElementById('top3Section');
+        top3Section.innerHTML = renderTop3(users);
+        lucide.createIcons();
+
+        // Render full table
+        const tableWrap = document.getElementById('leaderboardTableWrap');
+        tableWrap.innerHTML = renderLeaderboardTable(users);
+        lucide.createIcons();
+
+        // Update sidebar
+        if (currentUser) {
+          updateYourRanking(users, currentUser);
+
+          // Update nav avatar
+          if (currentUser.avatar) {
+            const navAv = document.getElementById('navAvatar');
+            navAv.innerHTML = '';
+            navAv.textContent = currentUser.avatar;
+            navAv.style.fontSize = '1.25rem';
+          }
+        }
+      } catch (err) {
+        showToast('Failed to load leaderboard data', 'error');
+      }
+    }
+
+    // --- Init ---
+    initLeaderboard();
+    loadNotifCount();
+  </script>
+
+</body>
+</html>

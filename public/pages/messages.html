@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Messages</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .messages-page {
+      padding-top: 4rem;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Chat Layout */
+    .chat-layout {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      border-top: 1px solid var(--color-border);
+    }
+
+    /* Left Sidebar - Conversation List */
+    .conversations-sidebar {
+      width: 300px;
+      min-width: 300px;
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      background: var(--color-surface);
+    }
+
+    .conversations-header {
+      padding: 1.25rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .conversations-header h2 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .conversations-search {
+      position: relative;
+    }
+
+    .conversations-search .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .conversations-search .form-input {
+      padding-left: 2.25rem;
+      font-size: 0.8125rem;
+      height: 36px;
+    }
+
+    /* Conversation List */
+    .conversation-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .conversation-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      cursor: pointer;
+      transition: background var(--transition);
+      border-bottom: 1px solid var(--color-border);
+      position: relative;
+    }
+
+    .conversation-item:hover {
+      background: var(--color-surface-hover);
+    }
+
+    .conversation-item.active {
+      background: var(--color-primary-alpha);
+      border-left: 3px solid var(--color-primary);
+    }
+
+    .conversation-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.125rem;
+      flex-shrink: 0;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
+    .conversation-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .conversation-name {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 0.125rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conversation-preview {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .conversation-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.375rem;
+      flex-shrink: 0;
+    }
+
+    .conversation-time {
+      font-size: 0.6875rem;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-primary);
+    }
+
+    .conversations-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      text-align: center;
+      color: var(--color-text-muted);
+      flex: 1;
+    }
+
+    .conversations-empty i {
+      margin-bottom: 0.75rem;
+      opacity: 0.5;
+    }
+
+    .conversations-empty p {
+      font-size: 0.875rem;
+    }
+
+    /* Right Main Area - Chat */
+    .chat-main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Chat Placeholder */
+    .chat-placeholder {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .chat-placeholder i {
+      margin-bottom: 1rem;
+      opacity: 0.4;
+    }
+
+    .chat-placeholder h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+      margin-bottom: 0.375rem;
+    }
+
+    .chat-placeholder p {
+      font-size: 0.875rem;
+    }
+
+    /* Chat Header */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+
+    .chat-back-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      padding: 0.25rem;
+      transition: color var(--transition);
+    }
+
+    .chat-back-btn:hover {
+      color: var(--color-text);
+    }
+
+    .chat-header-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
+    .chat-header-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-header-name {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .chat-header-name a {
+      color: inherit;
+      transition: color var(--transition);
+    }
+
+    .chat-header-name a:hover {
+      color: var(--color-primary);
+    }
+
+    /* Request Reference */
+    .request-reference {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1.25rem;
+      background: rgba(99, 102, 241, 0.06);
+      border-bottom: 1px solid var(--color-border);
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+    }
+
+    .request-reference a {
+      color: var(--color-primary);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity var(--transition);
+    }
+
+    .request-reference a:hover {
+      opacity: 0.8;
+    }
+
+    /* Messages Area */
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .date-divider {
+      text-align: center;
+      margin: 1rem 0;
+      position: relative;
+    }
+
+    .date-divider span {
+      background: #0f0f1a;
+      padding: 0 0.75rem;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      position: relative;
+      z-index: 1;
+    }
+
+    .date-divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--color-border);
+    }
+
+    /* Message Bubbles */
+    .message-row {
+      display: flex;
+      margin-bottom: 0.25rem;
+    }
+
+    .message-row.sent {
+      justify-content: flex-end;
+    }
+
+    .message-row.received {
+      justify-content: flex-start;
+    }
+
+    .message-bubble {
+      max-width: 65%;
+      padding: 0.625rem 0.875rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      word-wrap: break-word;
+    }
+
+    .message-sent {
+      background: var(--color-primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-received {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-time {
+      font-size: 0.625rem;
+      color: var(--color-text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .message-row.sent .message-time {
+      text-align: right;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    /* Input Area */
+    .chat-input-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1.25rem;
+      border-top: 1px solid var(--color-border);
+      background: var(--color-surface);
+    }
+
+    .chat-input-area .form-input {
+      flex: 1;
+      border-radius: 9999px;
+      padding: 0.625rem 1rem;
+      font-size: 0.875rem;
+    }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity var(--transition), transform var(--transition);
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      opacity: 0.9;
+      transform: scale(1.05);
+    }
+
+    .send-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Loading States */
+    .conversation-skeleton {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .skeleton-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-surface-hover);
+      animation: pulse 1.5s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .skeleton-lines {
+      flex: 1;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      background: var(--color-surface-hover);
+      border-radius: var(--radius-sm);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-line + .skeleton-line {
+      margin-top: 0.5rem;
+    }
+
+    .skeleton-line-sm {
+      width: 60%;
+    }
+
+    .skeleton-line-lg {
+      width: 100%;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .messages-loading {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+    }
+
+    .messages-loading i {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .conversations-sidebar {
+        width: 100%;
+        min-width: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10;
+      }
+
+      .chat-layout {
+        position: relative;
+      }
+
+      .chat-layout.chat-open .conversations-sidebar {
+        display: none;
+      }
+
+      .chat-layout.chat-open .chat-main {
+        display: flex;
+      }
+
+      .chat-layout:not(.chat-open) .chat-main {
+        display: none;
+      }
+
+      .chat-back-btn {
+        display: flex;
+      }
+
+      .message-bubble {
+        max-width: 80%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/notifications" class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </a>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Messages Content -->
+  <main class="messages-page">
+    <div class="chat-layout" id="chatLayout">
+
+      <!-- Left Sidebar: Conversations -->
+      <div class="conversations-sidebar" id="conversationsSidebar">
+        <div class="conversations-header">
+          <h2>
+            <i data-lucide="message-circle" style="width:18px;height:18px;color:var(--color-primary);"></i>
+            Messages
+          </h2>
+          <div class="conversations-search">
+            <i data-lucide="search" class="search-icon" style="width:14px;height:14px;"></i>
+            <input type="text" class="form-input" id="conversationSearch" placeholder="Search conversations..." autocomplete="off">
+          </div>
+        </div>
+        <div class="conversation-list" id="conversationList">
+          <!-- Skeleton Loading -->
+          <div class="conversation-skeleton">
+            <div class="skeleton-circle"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line skeleton-line-sm"></div>
+              <div class="skeleton-line skeleton-line-lg"></div>
+            </div>
+          </div>
+          <div class="conversation-skeleton">
+            <div class="skeleton-circle"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line skeleton-line-sm"></div>
+              <div class="skeleton-line skeleton-line-lg"></div>
+            </div>
+          </div>
+          <div class="conversation-skeleton">
+            <div class="skeleton-circle"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line skeleton-line-sm"></div>
+              <div class="skeleton-line skeleton-line-lg"></div>
+            </div>
+          </div>
+          <div class="conversation-skeleton">
+            <div class="skeleton-circle"></div>
+            <div class="skeleton-lines">
+              <div class="skeleton-line skeleton-line-sm"></div>
+              <div class="skeleton-line skeleton-line-lg"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Main Area: Chat -->
+      <div class="chat-main" id="chatMain">
+        <!-- Default placeholder when no conversation selected -->
+        <div class="chat-placeholder" id="chatPlaceholder">
+          <i data-lucide="message-square" style="width:48px;height:48px;"></i>
+          <h3>Select a Conversation</h3>
+          <p>Choose a conversation from the left to start chatting.</p>
+        </div>
+
+        <!-- Active chat (hidden until a conversation is selected) -->
+        <div id="activeChat" style="display:none;flex-direction:column;flex:1;min-height:0;">
+          <!-- Chat Header -->
+          <div class="chat-header" id="chatHeader">
+            <button class="chat-back-btn" id="chatBackBtn" aria-label="Back to conversations">
+              <i data-lucide="arrow-left" style="width:20px;height:20px;"></i>
+            </button>
+            <div class="chat-header-avatar" id="chatAvatar">
+              <i data-lucide="user" style="width:16px;height:16px;"></i>
+            </div>
+            <div class="chat-header-info">
+              <div class="chat-header-name" id="chatName">
+                <a href="#">User</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Request Reference (shown when messaging about a specific request) -->
+          <div class="request-reference" id="requestReference" style="display:none;">
+            <i data-lucide="link" style="width:14px;height:14px;flex-shrink:0;color:var(--color-primary);"></i>
+            <span>Regarding:</span>
+            <a href="#" id="requestReferenceLink">Request Title</a>
+          </div>
+
+          <!-- Messages Area -->
+          <div class="messages-area" id="messagesArea">
+            <div class="messages-loading" id="messagesLoading">
+              <i data-lucide="loader-2" style="width:24px;height:24px;"></i>
+            </div>
+          </div>
+
+          <!-- Input Area -->
+          <div class="chat-input-area">
+            <input type="text" class="form-input" id="messageInput" placeholder="Type a message..." autocomplete="off">
+            <button class="send-btn" id="sendBtn" disabled aria-label="Send message">
+              <i data-lucide="send" style="width:18px;height:18px;"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Current User ---
+    let currentUser = null;
+    try {
+      currentUser = JSON.parse(localStorage.getItem('user'));
+    } catch (e) { /* silent */ }
+    const currentUserId = currentUser?._id || currentUser?.id || '';
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days}d`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 4) return `${weeks}w`;
+      const months = Math.floor(days / 30);
+      return `${months}mo`;
+    }
+
+    function formatMessageTime(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatDateLabel(dateString) {
+      const date = new Date(dateString);
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+
+      if (date.toDateString() === today.toDateString()) return 'Today';
+      if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+      return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- State ---
+    let conversations = [];
+    let selectedUserId = null;
+    let selectedRequestId = null;
+    let pollInterval = null;
+
+    // --- DOM Refs ---
+    const chatLayout = document.getElementById('chatLayout');
+    const conversationList = document.getElementById('conversationList');
+    const conversationSearch = document.getElementById('conversationSearch');
+    const chatPlaceholder = document.getElementById('chatPlaceholder');
+    const activeChat = document.getElementById('activeChat');
+    const chatAvatar = document.getElementById('chatAvatar');
+    const chatName = document.getElementById('chatName');
+    const requestReference = document.getElementById('requestReference');
+    const requestReferenceLink = document.getElementById('requestReferenceLink');
+    const messagesArea = document.getElementById('messagesArea');
+    const messagesLoading = document.getElementById('messagesLoading');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatBackBtn = document.getElementById('chatBackBtn');
+
+    // --- URL Params ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramUserId = urlParams.get('user');
+    const paramRequestId = urlParams.get('request');
+
+    // --- Load Conversations ---
+    async function loadConversations() {
+      try {
+        const data = await apiFetch('/api/messages/conversations');
+        conversations = data.conversations || data || [];
+        renderConversations(conversations);
+
+        // Auto-open conversation from URL params
+        if (paramUserId) {
+          selectedRequestId = paramRequestId || null;
+          openConversation(paramUserId);
+        }
+      } catch (err) {
+        conversationList.innerHTML = `
+          <div class="conversations-empty">
+            <i data-lucide="message-square-off" style="width:36px;height:36px;"></i>
+            <p>Could not load conversations</p>
+          </div>
+        `;
+        lucide.createIcons();
+
+        // Still try to open conversation from URL params
+        if (paramUserId) {
+          selectedRequestId = paramRequestId || null;
+          openConversation(paramUserId);
+        }
+      }
+    }
+
+    function renderConversations(convos) {
+      if (convos.length === 0) {
+        conversationList.innerHTML = `
+          <div class="conversations-empty">
+            <i data-lucide="message-square" style="width:36px;height:36px;"></i>
+            <p>No conversations yet</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      conversationList.innerHTML = convos.map(c => {
+        const userId = c.user?._id || c.user?.id || c.userId;
+        const name = c.user?.name || c.userName || 'User';
+        const avatar = c.user?.avatar || '';
+        const lastMessage = c.lastMessage || c.preview || '';
+        const time = c.updatedAt || c.lastMessageAt || '';
+        const isUnread = c.unread || false;
+        const isActive = userId === selectedUserId;
+
+        const avatarContent = avatar
+          ? `<span>${avatar}</span>`
+          : `<i data-lucide="user" style="width:18px;height:18px;"></i>`;
+
+        return `
+          <div class="conversation-item${isActive ? ' active' : ''}" data-user-id="${userId}" data-user-name="${escapeHtml(name)}" data-user-avatar="${escapeHtml(avatar)}">
+            <div class="conversation-avatar">${avatarContent}</div>
+            <div class="conversation-info">
+              <div class="conversation-name">${escapeHtml(name)}</div>
+              <div class="conversation-preview">${escapeHtml(lastMessage)}</div>
+            </div>
+            <div class="conversation-meta">
+              ${time ? `<span class="conversation-time">${timeAgo(time)}</span>` : ''}
+              ${isUnread ? '<div class="unread-dot"></div>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+
+      // Bind click events
+      conversationList.querySelectorAll('.conversation-item').forEach(item => {
+        item.addEventListener('click', () => {
+          const userId = item.dataset.userId;
+          selectedRequestId = null;
+          openConversation(userId);
+        });
+      });
+    }
+
+    // --- Search Conversations ---
+    conversationSearch.addEventListener('input', () => {
+      const query = conversationSearch.value.trim().toLowerCase();
+      if (!query) {
+        renderConversations(conversations);
+        return;
+      }
+      const filtered = conversations.filter(c => {
+        const name = (c.user?.name || c.userName || '').toLowerCase();
+        const preview = (c.lastMessage || c.preview || '').toLowerCase();
+        return name.includes(query) || preview.includes(query);
+      });
+      renderConversations(filtered);
+    });
+
+    // --- Open Conversation ---
+    async function openConversation(userId) {
+      selectedUserId = userId;
+
+      // Mobile: show chat, hide list
+      chatLayout.classList.add('chat-open');
+
+      // Update active state in list
+      conversationList.querySelectorAll('.conversation-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.userId === userId);
+      });
+
+      // Show active chat, hide placeholder
+      chatPlaceholder.style.display = 'none';
+      activeChat.style.display = 'flex';
+
+      // Find conversation data
+      const convo = conversations.find(c => (c.user?._id || c.user?.id || c.userId) === userId);
+      const userName = convo?.user?.name || convo?.userName || 'User';
+      const userAvatar = convo?.user?.avatar || '';
+
+      // Update chat header
+      const avatarContent = userAvatar
+        ? `<span style="font-size:1rem;">${userAvatar}</span>`
+        : `<i data-lucide="user" style="width:16px;height:16px;"></i>`;
+      chatAvatar.innerHTML = avatarContent;
+      chatName.innerHTML = `<a href="/profile/${userId}">${escapeHtml(userName)}</a>`;
+
+      // Request reference
+      if (selectedRequestId) {
+        requestReference.style.display = 'flex';
+        requestReferenceLink.href = `/request/${selectedRequestId}`;
+        requestReferenceLink.textContent = 'View Request';
+
+        // Try to load request title
+        try {
+          const reqData = await apiFetch(`/api/requests/${selectedRequestId}`);
+          const req = reqData.request || reqData;
+          requestReferenceLink.textContent = req.title || 'View Request';
+        } catch (e) { /* keep fallback text */ }
+      } else {
+        requestReference.style.display = 'none';
+      }
+
+      lucide.createIcons();
+
+      // Load messages
+      loadMessages(userId);
+
+      // Start polling
+      if (pollInterval) clearInterval(pollInterval);
+      pollInterval = setInterval(() => {
+        loadMessages(userId, true);
+      }, 5000);
+
+      // Focus input
+      messageInput.focus();
+    }
+
+    // --- Load Messages ---
+    let lastMessageCount = 0;
+
+    async function loadMessages(userId, isPolling = false) {
+      if (!isPolling) {
+        messagesArea.innerHTML = `
+          <div class="messages-loading">
+            <i data-lucide="loader-2" style="width:24px;height:24px;"></i>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+      try {
+        const data = await apiFetch(`/api/messages/${userId}`);
+        const messages = data.messages || data || [];
+
+        // If polling and no new messages, skip re-render
+        if (isPolling && messages.length === lastMessageCount) return;
+        lastMessageCount = messages.length;
+
+        renderMessages(messages, !isPolling);
+      } catch (err) {
+        if (!isPolling) {
+          messagesArea.innerHTML = `
+            <div class="messages-loading" style="flex-direction:column;gap:0.5rem;">
+              <i data-lucide="message-square-off" style="width:24px;height:24px;"></i>
+              <span style="font-size:0.8125rem;">Could not load messages</span>
+            </div>
+          `;
+          lucide.createIcons();
+        }
+      }
+    }
+
+    function renderMessages(messages, shouldScroll = true) {
+      if (messages.length === 0) {
+        messagesArea.innerHTML = `
+          <div class="messages-loading" style="flex-direction:column;gap:0.5rem;">
+            <i data-lucide="message-square" style="width:36px;height:36px;opacity:0.3;"></i>
+            <span style="font-size:0.875rem;color:var(--color-text-muted);">No messages yet. Say hello!</span>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      let html = '';
+      let lastDate = '';
+
+      messages.forEach(msg => {
+        const msgDate = new Date(msg.createdAt).toDateString();
+        if (msgDate !== lastDate) {
+          lastDate = msgDate;
+          html += `
+            <div class="date-divider">
+              <span>${formatDateLabel(msg.createdAt)}</span>
+            </div>
+          `;
+        }
+
+        const senderId = msg.from?._id || msg.from?.id || msg.from || msg.sender;
+        const isSent = senderId === currentUserId;
+
+        html += `
+          <div class="message-row ${isSent ? 'sent' : 'received'}">
+            <div>
+              <div class="message-bubble ${isSent ? 'message-sent' : 'message-received'}">
+                ${escapeHtml(msg.content || msg.text || '')}
+              </div>
+              <div class="message-time">${formatMessageTime(msg.createdAt)}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      messagesArea.innerHTML = html;
+      lucide.createIcons();
+
+      if (shouldScroll) {
+        scrollToBottom();
+      }
+    }
+
+    function scrollToBottom() {
+      requestAnimationFrame(() => {
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+      });
+    }
+
+    // --- Send Message ---
+    async function sendMessage() {
+      const content = messageInput.value.trim();
+      if (!content || !selectedUserId) return;
+
+      sendBtn.disabled = true;
+      messageInput.disabled = true;
+
+      const body = {
+        to: selectedUserId,
+        content: content
+      };
+      if (selectedRequestId) {
+        body.requestId = selectedRequestId;
+      }
+
+      try {
+        await apiFetch('/api/messages', {
+          method: 'POST',
+          body: JSON.stringify(body)
+        });
+
+        messageInput.value = '';
+        messageInput.disabled = false;
+        sendBtn.disabled = true;
+        messageInput.focus();
+
+        // Reload messages to show the new one
+        loadMessages(selectedUserId);
+
+        // Reload conversation list to update preview
+        loadConversations();
+      } catch (err) {
+        showToast(err.message || 'Failed to send message', 'error');
+        messageInput.disabled = false;
+        sendBtn.disabled = false;
+      }
+    }
+
+    // Send button click
+    sendBtn.addEventListener('click', sendMessage);
+
+    // Enter key to send
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Enable/disable send button based on input
+    messageInput.addEventListener('input', () => {
+      sendBtn.disabled = !messageInput.value.trim();
+    });
+
+    // --- Mobile Back Button ---
+    chatBackBtn.addEventListener('click', () => {
+      chatLayout.classList.remove('chat-open');
+      selectedUserId = null;
+      if (pollInterval) clearInterval(pollInterval);
+
+      // Deselect conversation
+      conversationList.querySelectorAll('.conversation-item').forEach(item => {
+        item.classList.remove('active');
+      });
+    });
+
+    // --- Fetch Notification Count ---
+    async function loadNotifCount() {
+      try {
+        const data = await apiFetch('/api/notifications?limit=1');
+        const unreadCount = data.unreadCount || 0;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    // --- Cleanup on page unload ---
+    window.addEventListener('beforeunload', () => {
+      if (pollInterval) clearInterval(pollInterval);
+    });
+
+    // --- Init ---
+    loadConversations();
+    loadNotifCount();
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Explore Requests</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .explore-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Page Header */
+    .page-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .page-header p {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      position: sticky;
+      top: 64px;
+      z-index: 100;
+      background: rgba(15, 15, 26, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--color-border);
+      padding: 1rem 0;
+      margin-bottom: 1.5rem;
+      margin-left: -1.5rem;
+      margin-right: -1.5rem;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+
+    .filter-bar-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-input-wrap .search-icon {
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      pointer-events: none;
+    }
+
+    .search-input-wrap .form-input {
+      padding-left: 2.5rem;
+    }
+
+    .filter-select {
+      min-width: 130px;
+    }
+
+    .clear-filters-btn {
+      background: transparent;
+      border: 1px solid var(--color-border);
+      color: var(--color-text-muted);
+      padding: 0.625rem 1rem;
+      border-radius: var(--radius);
+      font-family: var(--font-family);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      white-space: nowrap;
+    }
+
+    .clear-filters-btn:hover {
+      background: var(--color-surface-hover);
+      color: var(--color-text);
+      border-color: var(--color-text-muted);
+    }
+
+    /* Results Count */
+    .results-info {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .results-info strong {
+      color: var(--color-text);
+    }
+
+    /* Request Cards Grid */
+    .request-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+    }
+
+    .request-card-explore {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .request-card-explore:hover {
+      border-color: #3a3a5c;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .request-card-explore .request-category {
+      margin-bottom: 0.625rem;
+    }
+
+    .request-card-explore .request-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      color: var(--color-text);
+      margin-bottom: 0.375rem;
+      line-height: 1.4;
+    }
+
+    .request-card-explore .request-title a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .request-card-explore .request-title a:hover {
+      color: var(--color-primary);
+    }
+
+    .request-card-explore .request-description {
+      font-size: 0.875rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+    }
+
+    .request-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .request-tags .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      background: var(--color-surface-hover);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+    }
+
+    .request-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .request-author-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    .request-author-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--color-primary-alpha);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+      color: var(--color-primary);
+      border: 1px solid var(--color-border);
+    }
+
+    .request-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .request-card-actions .helper-count {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    .request-card-actions .time-ago {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Skeleton cards */
+    .skeleton-card-explore {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      min-height: 200px;
+    }
+
+    .skeleton-line {
+      height: 12px;
+      background: var(--color-surface-hover);
+      border-radius: var(--radius-sm);
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+
+    .skeleton-line + .skeleton-line {
+      margin-top: 0.75rem;
+    }
+
+    .skeleton-line-sm {
+      width: 40%;
+    }
+
+    .skeleton-line-md {
+      width: 70%;
+    }
+
+    .skeleton-line-lg {
+      width: 100%;
+    }
+
+    .skeleton-line-tag {
+      display: inline-block;
+      width: 60px;
+      height: 20px;
+      border-radius: 9999px;
+      margin-right: 0.375rem;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Empty State */
+    .explore-empty-state {
+      text-align: center;
+      padding: 4rem 2rem;
+      grid-column: 1 / -1;
+    }
+
+    .explore-empty-state .empty-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.5rem;
+      color: var(--color-text-muted);
+    }
+
+    .explore-empty-state h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .explore-empty-state p {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+      max-width: 360px;
+      margin: 0 auto 1.5rem;
+    }
+
+    /* Load More */
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    .load-more-wrap .btn {
+      min-width: 180px;
+    }
+
+    @media (max-width: 768px) {
+      .request-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-bar-inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-input-wrap {
+        min-width: auto;
+      }
+
+      .filter-select {
+        min-width: auto;
+      }
+
+      .page-header h1 {
+        font-size: 1.375rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link active">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/notifications" class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </a>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Explore Content -->
+  <main class="explore-page">
+    <div class="container">
+
+      <!-- Page Header -->
+      <div class="page-header fade-in">
+        <h1>Explore Requests</h1>
+        <p>Find people who need your help</p>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-bar-inner">
+          <div class="search-input-wrap">
+            <i data-lucide="search" class="search-icon" style="width:16px;height:16px;"></i>
+            <input type="text" class="form-input" id="searchInput" placeholder="Search requests..." autocomplete="off">
+          </div>
+          <select class="form-select filter-select" id="filterCategory">
+            <option value="">All Categories</option>
+            <option value="Programming">Programming</option>
+            <option value="Design">Design</option>
+            <option value="Data">Data</option>
+            <option value="DevOps">DevOps</option>
+            <option value="Career">Career</option>
+            <option value="General">General</option>
+          </select>
+          <select class="form-select filter-select" id="filterUrgency">
+            <option value="">All Urgency</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+          <select class="form-select filter-select" id="filterStatus">
+            <option value="">All Status</option>
+            <option value="open">Open</option>
+            <option value="in-progress">In Progress</option>
+            <option value="solved">Solved</option>
+          </select>
+          <select class="form-select filter-select" id="filterSort">
+            <option value="newest">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="most-urgent">Most Urgent</option>
+          </select>
+          <button class="clear-filters-btn" id="clearFiltersBtn">
+            <i data-lucide="x" style="width:14px;height:14px;"></i>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Results Count -->
+      <div class="results-info" id="resultsInfo">
+        Showing <strong id="resultsCount">--</strong> requests
+      </div>
+
+      <!-- Request Cards Grid -->
+      <div class="request-grid" id="requestGrid">
+        <!-- Skeleton Loading State -->
+        <div class="skeleton-card-explore">
+          <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+          <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+            <div class="skeleton-line skeleton-line-tag"></div>
+            <div class="skeleton-line skeleton-line-tag"></div>
+          </div>
+          <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+          <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+        </div>
+        <div class="skeleton-card-explore">
+          <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+          <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+            <div class="skeleton-line skeleton-line-tag"></div>
+            <div class="skeleton-line skeleton-line-tag"></div>
+          </div>
+          <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+          <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+        </div>
+        <div class="skeleton-card-explore">
+          <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+          <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+            <div class="skeleton-line skeleton-line-tag"></div>
+            <div class="skeleton-line skeleton-line-tag"></div>
+          </div>
+          <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+          <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+        </div>
+        <div class="skeleton-card-explore">
+          <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+          <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+            <div class="skeleton-line skeleton-line-tag"></div>
+            <div class="skeleton-line skeleton-line-tag"></div>
+          </div>
+          <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+          <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+        </div>
+        <div class="skeleton-card-explore">
+          <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+          <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+            <div class="skeleton-line skeleton-line-tag"></div>
+            <div class="skeleton-line skeleton-line-tag"></div>
+          </div>
+          <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+          <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+        </div>
+        <div class="skeleton-card-explore">
+          <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+          <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div class="skeleton-line skeleton-line-md"></div>
+          <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+            <div class="skeleton-line skeleton-line-tag"></div>
+            <div class="skeleton-line skeleton-line-tag"></div>
+          </div>
+          <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+          <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+        </div>
+      </div>
+
+      <!-- Load More -->
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+        <button class="btn btn-secondary" id="loadMoreBtn">
+          <i data-lucide="chevrons-down" style="width:16px;height:16px;"></i>
+          Load More
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days}d ago`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 4) return `${weeks}w ago`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months}mo ago`;
+      const years = Math.floor(days / 365);
+      return `${years}y ago`;
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function urgencyBorderClass(urgency) {
+      const map = {
+        low: 'urgency-low',
+        medium: 'urgency-medium',
+        high: 'urgency-high',
+        critical: 'urgency-critical'
+      };
+      return map[urgency] || '';
+    }
+
+    function urgencyBadge(urgency) {
+      const map = {
+        low: { class: 'badge-success', label: 'Low' },
+        medium: { class: 'badge-warning', label: 'Medium' },
+        high: { class: 'badge-danger', label: 'High' },
+        critical: { class: 'badge-danger', label: 'Critical' }
+      };
+      const config = map[urgency] || map['medium'];
+      return `<span class="badge ${config.class}">${config.label}</span>`;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- State ---
+    let currentPage = 1;
+    const pageSize = 12;
+    let totalRequests = 0;
+    let isLoading = false;
+    let searchDebounceTimer = null;
+
+    // --- DOM Refs ---
+    const searchInput = document.getElementById('searchInput');
+    const filterCategory = document.getElementById('filterCategory');
+    const filterUrgency = document.getElementById('filterUrgency');
+    const filterStatus = document.getElementById('filterStatus');
+    const filterSort = document.getElementById('filterSort');
+    const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+    const requestGrid = document.getElementById('requestGrid');
+    const resultsCount = document.getElementById('resultsCount');
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+    // --- Build Query Params ---
+    function buildQueryParams(page) {
+      const params = new URLSearchParams();
+      const search = searchInput.value.trim();
+      const category = filterCategory.value;
+      const urgency = filterUrgency.value;
+      const status = filterStatus.value;
+      const sort = filterSort.value;
+
+      if (search) params.set('search', search);
+      if (category) params.set('category', category);
+      if (urgency) params.set('urgency', urgency);
+      if (status) params.set('status', status);
+      if (sort) params.set('sort', sort);
+      params.set('page', page);
+      params.set('limit', pageSize);
+
+      return params.toString();
+    }
+
+    // --- Render Request Card ---
+    function renderRequestCard(req) {
+      const id = req._id || req.id;
+      const tags = req.tags || [];
+      const authorName = req.author?.name || req.authorName || 'Anonymous';
+      const authorAvatar = req.author?.avatar || '';
+      const helperCount = req.helpersCount ?? req.helpers?.length ?? 0;
+
+      const tagsHtml = tags.length > 0
+        ? `<div class="request-tags">${tags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+
+      const avatarContent = authorAvatar
+        ? `<span style="font-size:1rem;">${authorAvatar}</span>`
+        : `<i data-lucide="user" style="width:12px;height:12px;"></i>`;
+
+      return `
+        <div class="request-card-explore ${urgencyBorderClass(req.urgency)}">
+          <div class="request-category">
+            <span class="tag tag-sm">${escapeHtml(req.category || 'General')}</span>
+          </div>
+          <h3 class="request-title">
+            <a href="/request/${id}">${escapeHtml(req.title || 'Untitled Request')}</a>
+          </h3>
+          <p class="request-description">${escapeHtml(req.description || '')}</p>
+          ${tagsHtml}
+          <div class="request-card-footer">
+            <div class="request-author-info">
+              <div class="request-author-avatar">${avatarContent}</div>
+              <span>${escapeHtml(authorName)}</span>
+              <span class="time-ago">${timeAgo(req.createdAt)}</span>
+            </div>
+            <div class="request-card-actions">
+              <span class="helper-count">
+                <i data-lucide="users" style="width:13px;height:13px;"></i>
+                ${helperCount}
+              </span>
+              <a href="/request/${id}" class="btn btn-secondary btn-sm">View</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- Render Skeleton Loading ---
+    function renderSkeletons() {
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        html += `
+          <div class="skeleton-card-explore">
+            <div class="skeleton-line skeleton-line-sm" style="height:20px;width:80px;border-radius:9999px;margin-bottom:0.75rem;"></div>
+            <div class="skeleton-line skeleton-line-lg" style="height:16px;"></div>
+            <div class="skeleton-line skeleton-line-md"></div>
+            <div class="skeleton-line skeleton-line-md"></div>
+            <div style="display:flex;gap:0.375rem;margin-top:0.75rem;">
+              <div class="skeleton-line skeleton-line-tag"></div>
+              <div class="skeleton-line skeleton-line-tag"></div>
+            </div>
+            <div class="skeleton-line skeleton-line-lg" style="height:1px;margin-top:1rem;opacity:0.3;"></div>
+            <div class="skeleton-line skeleton-line-sm" style="margin-top:0.75rem;height:14px;"></div>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    // --- Render Empty State ---
+    function renderEmptyState() {
+      return `
+        <div class="explore-empty-state">
+          <div class="empty-icon">
+            <i data-lucide="search-x" style="width:36px;height:36px;"></i>
+          </div>
+          <h3>No requests found</h3>
+          <p>Try adjusting your filters or search query, or create a new request to get help.</p>
+          <a href="/create-request" class="btn btn-primary btn-sm">
+            <i data-lucide="plus" style="width:16px;height:16px;"></i>
+            Create Request
+          </a>
+        </div>
+      `;
+    }
+
+    // --- Fetch & Render Requests ---
+    async function fetchRequests(append = false) {
+      if (isLoading) return;
+      isLoading = true;
+
+      if (!append) {
+        currentPage = 1;
+        requestGrid.innerHTML = renderSkeletons();
+        loadMoreWrap.style.display = 'none';
+      } else {
+        loadMoreBtn.disabled = true;
+        loadMoreBtn.innerHTML = `
+          <i data-lucide="loader-2" class="spinner" style="width:16px;height:16px;"></i>
+          Loading...
+        `;
+        lucide.createIcons();
+      }
+
+      try {
+        const queryString = buildQueryParams(currentPage);
+        const data = await apiFetch(`/api/requests?${queryString}`);
+        const requests = data.requests || data || [];
+        totalRequests = data.total ?? requests.length;
+
+        resultsCount.textContent = totalRequests;
+
+        if (!append && requests.length === 0) {
+          requestGrid.innerHTML = renderEmptyState();
+          lucide.createIcons();
+          isLoading = false;
+          return;
+        }
+
+        const cardsHtml = requests.map(renderRequestCard).join('');
+
+        if (append) {
+          requestGrid.insertAdjacentHTML('beforeend', cardsHtml);
+        } else {
+          requestGrid.innerHTML = cardsHtml;
+        }
+
+        lucide.createIcons();
+
+        // Show/hide load more
+        const totalLoaded = currentPage * pageSize;
+        if (totalLoaded < totalRequests) {
+          loadMoreWrap.style.display = 'block';
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.innerHTML = `
+            <i data-lucide="chevrons-down" style="width:16px;height:16px;"></i>
+            Load More
+          `;
+          lucide.createIcons();
+        } else {
+          loadMoreWrap.style.display = 'none';
+        }
+
+      } catch (err) {
+        if (!append) {
+          requestGrid.innerHTML = `
+            <div class="explore-empty-state">
+              <div class="empty-icon">
+                <i data-lucide="wifi-off" style="width:36px;height:36px;"></i>
+              </div>
+              <h3>Could not load requests</h3>
+              <p>Please check your connection and try again.</p>
+              <button class="btn btn-secondary btn-sm" onclick="fetchRequests()">
+                <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+                Retry
+              </button>
+            </div>
+          `;
+          lucide.createIcons();
+        } else {
+          showToast('Failed to load more requests', 'error');
+          loadMoreBtn.disabled = false;
+          loadMoreBtn.innerHTML = `
+            <i data-lucide="chevrons-down" style="width:16px;height:16px;"></i>
+            Load More
+          `;
+          lucide.createIcons();
+        }
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    // --- Event Listeners ---
+
+    // Search with debounce
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        fetchRequests();
+      }, 300);
+    });
+
+    // Dropdown filters - immediate fetch
+    filterCategory.addEventListener('change', () => fetchRequests());
+    filterUrgency.addEventListener('change', () => fetchRequests());
+    filterStatus.addEventListener('change', () => fetchRequests());
+    filterSort.addEventListener('change', () => fetchRequests());
+
+    // Clear filters
+    clearFiltersBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filterCategory.value = '';
+      filterUrgency.value = '';
+      filterStatus.value = '';
+      filterSort.value = 'newest';
+      fetchRequests();
+    });
+
+    // Load more
+    loadMoreBtn.addEventListener('click', () => {
+      currentPage++;
+      fetchRequests(true);
+    });
+
+    // --- Fetch Notification Count ---
+    async function loadNotifCount() {
+      try {
+        const data = await apiFetch('/api/notifications?limit=1');
+        const unreadCount = data.unreadCount || 0;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    // --- Init ---
+    fetchRequests();
+    loadNotifCount();
+  </script>
+
+</body>
+</html>

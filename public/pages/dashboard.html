@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .dashboard-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Welcome Header */
+    .welcome-header {
+      margin-bottom: 2rem;
+    }
+
+    .welcome-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .welcome-header .welcome-date {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .quick-action-btn {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius-lg);
+      font-family: var(--font-family);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all var(--transition);
+      text-decoration: none;
+    }
+
+    .quick-action-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-surface-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      color: var(--color-text);
+    }
+
+    .quick-action-btn .qa-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .qa-icon.blue {
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+    }
+
+    .qa-icon.green {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--color-success);
+    }
+
+    .qa-icon.yellow {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+    }
+
+    /* Two Column Layout */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-header a {
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      transition: color var(--transition);
+    }
+
+    .section-header a:hover {
+      color: var(--color-primary);
+    }
+
+    /* Request Cards in list */
+    .request-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* Stat card icon override for purple */
+    .stat-icon.purple {
+      background: rgba(168, 85, 247, 0.15);
+      color: #a855f7;
+    }
+
+    /* AI Insights Card */
+    .insight-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.875rem 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .insight-item:last-child {
+      border-bottom: none;
+    }
+
+    .insight-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+    }
+
+    .insight-label {
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.125rem;
+    }
+
+    .insight-value {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    /* Sidebar Cards */
+    .sidebar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Skeleton overrides for dashboard */
+    .skeleton-stat {
+      height: 88px;
+      border-radius: var(--radius-lg);
+    }
+
+    .skeleton-request {
+      height: 120px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 0.75rem;
+    }
+
+    .skeleton-insight {
+      height: 200px;
+      border-radius: var(--radius-lg);
+    }
+
+    /* Empty state override */
+    .empty-state-compact {
+      padding: 2rem 1rem;
+    }
+
+    .empty-state-compact .empty-state-icon {
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .empty-state-compact .empty-state-title {
+      font-size: 1rem;
+    }
+
+    .empty-state-compact .empty-state-description {
+      font-size: 0.8125rem;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .welcome-header h1 {
+        font-size: 1.375rem;
+      }
+
+      .quick-actions {
+        flex-direction: column;
+      }
+
+      .quick-action-btn {
+        min-width: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link active">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </button>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <a href="/settings" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="settings" style="width:16px;height:16px;"></i> Settings
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Dashboard Content -->
+  <main class="dashboard-page">
+    <div class="container">
+
+      <!-- Welcome Header -->
+      <div class="welcome-header fade-in">
+        <h1 id="welcomeHeading">Welcome back!</h1>
+        <p class="welcome-date" id="welcomeDate"></p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid" id="statsGrid" style="margin-bottom:2rem;">
+        <!-- Skeleton loading state -->
+        <div class="stat-card">
+          <div class="stat-icon primary">
+            <i data-lucide="help-circle"></i>
+          </div>
+          <div>
+            <div class="stat-value" id="statRequests">
+              <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+            </div>
+            <div class="stat-label">My Requests</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon success">
+            <i data-lucide="heart-handshake"></i>
+          </div>
+          <div>
+            <div class="stat-value" id="statHelpGiven">
+              <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+            </div>
+            <div class="stat-label">Help Given</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon warning">
+            <i data-lucide="shield-check"></i>
+          </div>
+          <div>
+            <div class="stat-value" id="statTrustScore">
+              <div class="skeleton skeleton-text" style="width:64px;height:28px;"></div>
+            </div>
+            <div class="stat-label">Trust Score</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">
+            <i data-lucide="star"></i>
+          </div>
+          <div>
+            <div class="stat-value" id="statPoints">
+              <div class="skeleton skeleton-text" style="width:48px;height:28px;"></div>
+            </div>
+            <div class="stat-label">Points</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions fade-in">
+        <a href="/create-request" class="quick-action-btn">
+          <div class="qa-icon blue">
+            <i data-lucide="plus-circle" style="width:20px;height:20px;"></i>
+          </div>
+          Ask for Help
+        </a>
+        <a href="/explore" class="quick-action-btn">
+          <div class="qa-icon green">
+            <i data-lucide="compass" style="width:20px;height:20px;"></i>
+          </div>
+          Browse Requests
+        </a>
+        <a href="/leaderboard" class="quick-action-btn">
+          <div class="qa-icon yellow">
+            <i data-lucide="trophy" style="width:20px;height:20px;"></i>
+          </div>
+          View Leaderboard
+        </a>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="dashboard-grid">
+
+        <!-- Left: Recent Requests -->
+        <div>
+          <div class="section-header">
+            <h2>
+              <i data-lucide="clock" style="width:18px;height:18px;color:var(--color-text-muted);"></i>
+              Recent Requests
+            </h2>
+            <a href="/explore">
+              View all
+              <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+            </a>
+          </div>
+
+          <div class="request-list" id="recentRequests">
+            <!-- Skeleton Loading -->
+            <div class="skeleton skeleton-request"></div>
+            <div class="skeleton skeleton-request"></div>
+            <div class="skeleton skeleton-request"></div>
+          </div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <div class="sidebar-stack">
+
+          <!-- AI Insights -->
+          <div>
+            <div class="section-header">
+              <h2>
+                <i data-lucide="sparkles" style="width:18px;height:18px;color:var(--color-primary);"></i>
+                AI Insights
+              </h2>
+            </div>
+            <div class="card" id="aiInsightsCard">
+              <div class="skeleton skeleton-insight"></div>
+            </div>
+          </div>
+
+          <!-- Your Activity -->
+          <div>
+            <div class="section-header">
+              <h2>
+                <i data-lucide="activity" style="width:18px;height:18px;color:var(--color-text-muted);"></i>
+                Your Activity
+              </h2>
+            </div>
+            <div class="card" id="activityCard">
+              <div class="skeleton skeleton-insight"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+
+    function timeAgo(dateString) {
+      const now = new Date();
+      const date = new Date(dateString);
+      const seconds = Math.floor((now - date) / 1000);
+
+      if (seconds < 60) return 'just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours} hour${hours !== 1 ? 's' : ''} ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 7) return `${days} day${days !== 1 ? 's' : ''} ago`;
+      const weeks = Math.floor(days / 7);
+      if (weeks < 4) return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
+      const months = Math.floor(days / 30);
+      if (months < 12) return `${months} month${months !== 1 ? 's' : ''} ago`;
+      const years = Math.floor(days / 365);
+      return `${years} year${years !== 1 ? 's' : ''} ago`;
+    }
+
+    function urgencyBadge(urgency) {
+      const map = {
+        low: { class: 'badge-success', label: 'Low' },
+        medium: { class: 'badge-warning', label: 'Medium' },
+        high: { class: 'badge-danger', label: 'High' },
+        critical: { class: 'badge-danger', label: 'Critical' }
+      };
+      const config = map[urgency] || map['medium'];
+      return `<span class="badge ${config.class}">${config.label}</span>`;
+    }
+
+    function urgencyBorderClass(urgency) {
+      const map = {
+        low: 'urgency-low',
+        medium: 'urgency-medium',
+        high: 'urgency-high',
+        critical: 'urgency-critical'
+      };
+      return map[urgency] || '';
+    }
+
+    function formatDate(date) {
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- Set Welcome Date ---
+    document.getElementById('welcomeDate').textContent = formatDate(new Date());
+
+    // --- Fetch User Data ---
+    async function loadUser() {
+      try {
+        const data = await apiFetch('/api/auth/me');
+        const user = data.user || data;
+        const name = user.name || 'User';
+        document.getElementById('welcomeHeading').textContent = `Welcome back, ${name}!`;
+
+        // Update nav avatar if user has an avatar emoji
+        if (user.avatar) {
+          const navAv = document.getElementById('navAvatar');
+          navAv.innerHTML = '';
+          navAv.textContent = user.avatar;
+          navAv.style.fontSize = '1.25rem';
+        }
+      } catch (err) {
+        // Fallback to localStorage
+        try {
+          const storedUser = JSON.parse(localStorage.getItem('user'));
+          if (storedUser && storedUser.name) {
+            document.getElementById('welcomeHeading').textContent = `Welcome back, ${storedUser.name}!`;
+          }
+        } catch (e) { /* silent */ }
+      }
+    }
+
+    // --- Fetch Stats ---
+    async function loadStats() {
+      try {
+        const data = await apiFetch('/api/users/stats');
+        document.getElementById('statRequests').textContent = data.myRequests ?? 0;
+        document.getElementById('statHelpGiven').textContent = data.helpGiven ?? 0;
+        document.getElementById('statTrustScore').textContent = `${data.trustScore ?? 0}/100`;
+        document.getElementById('statPoints').textContent = data.points ?? 0;
+      } catch (err) {
+        document.getElementById('statRequests').textContent = '0';
+        document.getElementById('statHelpGiven').textContent = '0';
+        document.getElementById('statTrustScore').textContent = '0/100';
+        document.getElementById('statPoints').textContent = '0';
+      }
+    }
+
+    // --- Fetch Recent Requests ---
+    async function loadRecentRequests() {
+      const container = document.getElementById('recentRequests');
+      try {
+        const data = await apiFetch('/api/requests?sort=newest&limit=5');
+        const requests = data.requests || data || [];
+
+        if (requests.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state empty-state-compact">
+              <div class="empty-state-icon">
+                <i data-lucide="inbox" style="width:48px;height:48px;"></i>
+              </div>
+              <h3 class="empty-state-title">No requests yet</h3>
+              <p class="empty-state-description">Be the first to ask for help or check back later.</p>
+              <a href="/create-request" class="btn btn-primary btn-sm">Create a Request</a>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = requests.map(req => `
+          <div class="request-card ${urgencyBorderClass(req.urgency)}" onclick="window.location.href='/request/${req._id || req.id}'">
+            <div class="request-meta">
+              <span class="tag tag-sm">${escapeHtml(req.category || 'General')}</span>
+              ${urgencyBadge(req.urgency)}
+              <span class="request-time">${timeAgo(req.createdAt)}</span>
+            </div>
+            <h3 class="request-title">${escapeHtml(req.title || 'Untitled Request')}</h3>
+            <p class="request-description">${escapeHtml(req.description || '')}</p>
+            <div class="request-footer">
+              <span class="request-author">
+                <i data-lucide="user" style="width:14px;height:14px;display:inline;vertical-align:middle;margin-right:4px;"></i>
+                ${escapeHtml(req.author?.name || req.authorName || 'Anonymous')}
+              </span>
+              <div class="request-helpers">
+                <i data-lucide="users" style="width:14px;height:14px;"></i>
+                ${req.helpersCount ?? req.helpers?.length ?? 0} helpers
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        lucide.createIcons();
+      } catch (err) {
+        container.innerHTML = `
+          <div class="empty-state empty-state-compact">
+            <div class="empty-state-icon">
+              <i data-lucide="wifi-off" style="width:48px;height:48px;"></i>
+            </div>
+            <h3 class="empty-state-title">Could not load requests</h3>
+            <p class="empty-state-description">Please check your connection and try again.</p>
+            <button class="btn btn-secondary btn-sm" onclick="loadRecentRequests()">Retry</button>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    // --- Fetch AI Insights ---
+    async function loadAIInsights() {
+      const card = document.getElementById('aiInsightsCard');
+      try {
+        const data = await apiFetch('/api/ai/insights');
+
+        card.innerHTML = `
+          <div class="insight-item">
+            <div class="insight-icon">
+              <i data-lucide="trending-up" style="width:16px;height:16px;"></i>
+            </div>
+            <div>
+              <div class="insight-label">Trending Category</div>
+              <div class="insight-value">${escapeHtml(data.trendingCategory || 'N/A')}</div>
+            </div>
+          </div>
+          <div class="insight-item">
+            <div class="insight-icon" style="background:rgba(16,185,129,0.15);color:var(--color-success);">
+              <i data-lucide="zap" style="width:16px;height:16px;"></i>
+            </div>
+            <div>
+              <div class="insight-label">Most Needed Skill</div>
+              <div class="insight-value">${escapeHtml(data.mostNeededSkill || 'N/A')}</div>
+            </div>
+          </div>
+          ${data.matchScore !== undefined ? `
+          <div class="insight-item">
+            <div class="insight-icon" style="background:rgba(245,158,11,0.15);color:var(--color-warning);">
+              <i data-lucide="target" style="width:16px;height:16px;"></i>
+            </div>
+            <div>
+              <div class="insight-label">Your Match Score</div>
+              <div class="insight-value">${data.matchScore}%</div>
+            </div>
+          </div>` : ''}
+          ${data.tip ? `
+          <div style="margin-top:0.75rem;padding:0.75rem;background:rgba(99,102,241,0.06);border-radius:var(--radius);border:1px solid rgba(99,102,241,0.12);">
+            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.75rem;font-weight:600;color:var(--color-primary);margin-bottom:0.375rem;">
+              <i data-lucide="lightbulb" style="width:14px;height:14px;"></i>
+              AI Tip
+            </div>
+            <p style="font-size:0.8125rem;color:var(--color-text-secondary);line-height:1.5;">${escapeHtml(data.tip)}</p>
+          </div>` : ''}
+        `;
+
+        lucide.createIcons();
+      } catch (err) {
+        card.innerHTML = `
+          <div class="empty-state empty-state-compact">
+            <div class="empty-state-icon">
+              <i data-lucide="sparkles" style="width:36px;height:36px;"></i>
+            </div>
+            <h3 class="empty-state-title">Insights unavailable</h3>
+            <p class="empty-state-description">AI insights will appear as the community grows.</p>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    // --- Fetch Notifications ---
+    async function loadNotifications() {
+      const card = document.getElementById('activityCard');
+      try {
+        const data = await apiFetch('/api/notifications?limit=5');
+        const notifications = data.notifications || data || [];
+
+        // Update navbar badge
+        const unreadCount = data.unreadCount || notifications.filter(n => !n.read).length;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+
+        if (notifications.length === 0) {
+          card.innerHTML = `
+            <div class="empty-state empty-state-compact">
+              <div class="empty-state-icon">
+                <i data-lucide="bell-off" style="width:36px;height:36px;"></i>
+              </div>
+              <h3 class="empty-state-title">No activity yet</h3>
+              <p class="empty-state-description">Your recent notifications will show up here.</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        const notifIconMap = {
+          'help_offered': 'heart-handshake',
+          'request_accepted': 'check-circle-2',
+          'new_message': 'message-circle',
+          'badge_earned': 'award',
+          'request_completed': 'party-popper',
+          'trust_update': 'shield-check',
+          'points_earned': 'star'
+        };
+
+        card.innerHTML = `
+          <div class="activity-feed">
+            ${notifications.map(n => {
+              const icon = notifIconMap[n.type] || 'bell';
+              const isUnread = !n.read;
+              return `
+                <div class="notification-item${isUnread ? ' notification-unread' : ''}" style="padding:0.75rem 0;border-bottom:1px solid var(--color-border);">
+                  <div class="notification-icon" style="width:32px;height:32px;">
+                    <i data-lucide="${icon}" style="width:14px;height:14px;"></i>
+                  </div>
+                  <div class="notification-content">
+                    <div class="notification-text" style="font-size:0.8125rem;">${escapeHtml(n.message || n.text || '')}</div>
+                    <div class="notification-time">${timeAgo(n.createdAt)}</div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        lucide.createIcons();
+      } catch (err) {
+        card.innerHTML = `
+          <div class="empty-state empty-state-compact">
+            <div class="empty-state-icon">
+              <i data-lucide="bell-off" style="width:36px;height:36px;"></i>
+            </div>
+            <h3 class="empty-state-title">No activity yet</h3>
+            <p class="empty-state-description">Your recent notifications will show up here.</p>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    // --- Initialize Dashboard ---
+    async function initDashboard() {
+      // Fire all requests in parallel
+      await Promise.allSettled([
+        loadUser(),
+        loadStats(),
+        loadRecentRequests(),
+        loadAIInsights(),
+        loadNotifications()
+      ]);
+    }
+
+    initDashboard();
+  </script>
+
+</body>
+</html>

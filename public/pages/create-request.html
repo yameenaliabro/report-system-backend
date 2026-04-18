@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Helplytics AI - Create Request</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .create-request-page {
+      padding-top: 5rem;
+      padding-bottom: 3rem;
+    }
+
+    /* Page Header */
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .page-header p {
+      font-size: 0.9375rem;
+      color: var(--color-text-secondary);
+    }
+
+    /* Two Column Layout */
+    .create-layout {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* Form Card */
+    .form-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+    }
+
+    .form-card .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-card .form-group:last-of-type {
+      margin-bottom: 0;
+    }
+
+    /* Character Count */
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--color-text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .char-count.warn {
+      color: var(--color-warning);
+    }
+
+    .char-count.ok {
+      color: var(--color-success);
+    }
+
+    /* Tags Input */
+    .tags-input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .tags-input-group .form-input {
+      flex: 1;
+    }
+
+    .tags-display {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    .tag-removable {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.25rem 0.5rem 0.25rem 0.625rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      background: var(--color-primary-alpha);
+      color: var(--color-primary);
+    }
+
+    .tag-removable .tag-remove-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-primary);
+      opacity: 0.6;
+      transition: opacity var(--transition);
+      width: 14px;
+      height: 14px;
+    }
+
+    .tag-removable .tag-remove-btn:hover {
+      opacity: 1;
+    }
+
+    /* Urgency Radio Cards */
+    .urgency-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+
+    .urgency-option {
+      cursor: pointer;
+    }
+
+    .urgency-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .urgency-option-card {
+      background: #141428;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      text-align: center;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .urgency-option-card:hover {
+      border-color: var(--color-text-muted);
+    }
+
+    .urgency-option input[type="radio"]:checked + .urgency-option-card {
+      border-color: var(--color-primary);
+      background: rgba(99, 102, 241, 0.06);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    .urgency-option-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .urgency-option-icon.urgency-low {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--color-success);
+      border-left: none;
+    }
+
+    .urgency-option-icon.urgency-medium {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+      border-left: none;
+    }
+
+    .urgency-option-icon.urgency-high {
+      background: rgba(249, 115, 22, 0.15);
+      color: #f97316;
+      border-left: none;
+    }
+
+    .urgency-option-icon.urgency-critical {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--color-danger);
+      border-left: none;
+    }
+
+    .urgency-option-label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .urgency-option-desc {
+      font-size: 0.6875rem;
+      color: var(--color-text-muted);
+      line-height: 1.4;
+    }
+
+    /* Submit area */
+    .form-submit-area {
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .form-submit-area .btn {
+      min-width: 160px;
+    }
+
+    /* Form Error */
+    .form-error {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--color-danger);
+      margin-top: 0.375rem;
+      min-height: 0;
+    }
+
+    .input-error {
+      border-color: var(--color-danger) !important;
+    }
+
+    /* AI Sidebar */
+    .ai-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      position: sticky;
+      top: 5.5rem;
+    }
+
+    .ai-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .ai-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .ai-panel-header h3 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .ai-panel-header .ai-sparkle {
+      color: var(--color-primary);
+    }
+
+    .ai-action-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.625rem 1rem;
+      border-radius: var(--radius);
+      font-family: var(--font-family);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      border: 1px solid var(--color-border);
+      background: #141428;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-bottom: 0.75rem;
+    }
+
+    .ai-action-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-text);
+      background: rgba(99, 102, 241, 0.06);
+    }
+
+    .ai-action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .ai-action-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Suggested Tags */
+    .suggested-tags-wrap {
+      margin-top: 0.75rem;
+    }
+
+    .suggested-tags-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+
+    .suggested-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem;
+    }
+
+    .suggested-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.1875rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.6875rem;
+      font-weight: 500;
+      background: var(--color-surface-hover);
+      color: var(--color-text-secondary);
+      border: 1px solid var(--color-border);
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .suggested-tag:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+      background: var(--color-primary-alpha);
+    }
+
+    /* AI Rewrite Result */
+    .ai-rewrite-result {
+      margin-top: 0.75rem;
+      background: #141428;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 0.875rem;
+      display: none;
+    }
+
+    .ai-rewrite-result p {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+      white-space: pre-wrap;
+    }
+
+    .ai-rewrite-result .btn {
+      font-size: 0.75rem;
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+    }
+
+    .preview-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .preview-panel-header h3 {
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    .preview-empty {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    .preview-card {
+      background: #141428;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .preview-card .preview-category {
+      margin-bottom: 0.5rem;
+    }
+
+    .preview-card .preview-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 0.375rem;
+      color: var(--color-text);
+    }
+
+    .preview-card .preview-desc {
+      font-size: 0.8125rem;
+      color: var(--color-text-secondary);
+      line-height: 1.5;
+      margin-bottom: 0.5rem;
+    }
+
+    .preview-card .preview-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .preview-card .preview-urgency {
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px solid var(--color-border);
+    }
+
+    @media (max-width: 1024px) {
+      .create-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .ai-sidebar {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-header h1 {
+        font-size: 1.375rem;
+      }
+
+      .urgency-options {
+        grid-template-columns: 1fr;
+      }
+
+      .form-submit-area {
+        flex-direction: column;
+      }
+
+      .form-submit-area .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container" style="display:flex;align-items:center;justify-content:space-between;">
+      <a href="/" class="nav-brand">
+        <i data-lucide="brain-circuit"></i>
+        <span>Helplytics AI</span>
+      </a>
+      <div class="nav-links" id="navLinks">
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/explore" class="nav-link">Explore</a>
+        <a href="/leaderboard" class="nav-link">Leaderboard</a>
+        <a href="/ai-center" class="nav-link">AI Center</a>
+      </div>
+      <div class="nav-actions">
+        <a href="/notifications" class="btn btn-ghost btn-icon notification-badge" id="navNotifBtn" aria-label="Notifications" style="position:relative;">
+          <i data-lucide="bell" style="width:20px;height:20px;"></i>
+          <span class="notif-count-badge" id="navNotifCount" style="position:absolute;top:-4px;right:-4px;background:var(--color-danger);color:#fff;font-size:0.625rem;font-weight:700;min-width:16px;height:16px;border-radius:9999px;display:none;align-items:center;justify-content:center;padding:0 4px;">0</span>
+        </a>
+        <div style="position:relative;" id="avatarDropdownWrap">
+          <div class="nav-avatar" id="navAvatar" style="width:32px;height:32px;border-radius:50%;background:var(--color-primary-alpha);display:flex;align-items:center;justify-content:center;font-size:0.875rem;cursor:pointer;border:2px solid var(--color-border);">
+            <i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>
+          </div>
+          <div class="avatar-dropdown" id="avatarDropdown" style="display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);min-width:180px;padding:0.5rem 0;box-shadow:var(--shadow-lg);z-index:1100;">
+            <a href="/profile" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-text-secondary);transition:background 0.15s ease;">
+              <i data-lucide="user" style="width:16px;height:16px;"></i> Profile
+            </a>
+            <div style="height:1px;background:var(--color-border);margin:0.375rem 0;"></div>
+            <a href="#" id="logoutBtn" style="display:flex;align-items:center;gap:0.625rem;padding:0.625rem 1rem;font-size:0.875rem;color:var(--color-danger);transition:background 0.15s ease;">
+              <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </a>
+          </div>
+        </div>
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Create Request Content -->
+  <main class="create-request-page">
+    <div class="container">
+
+      <!-- Page Header -->
+      <div class="page-header fade-in">
+        <h1>Create Help Request</h1>
+        <p>Describe what you need help with</p>
+      </div>
+
+      <!-- Two Column Layout -->
+      <div class="create-layout">
+
+        <!-- Left: Form -->
+        <div>
+          <form class="form-card" id="createRequestForm" novalidate>
+
+            <!-- Title -->
+            <div class="form-group">
+              <label for="reqTitle" class="form-label">Title</label>
+              <input
+                type="text"
+                id="reqTitle"
+                class="form-input"
+                placeholder="e.g., Need help with React useEffect hook"
+                required
+                maxlength="100"
+                autocomplete="off"
+              >
+              <span class="form-error" id="titleError"></span>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+              <label for="reqDescription" class="form-label">Description</label>
+              <textarea
+                id="reqDescription"
+                class="form-input form-textarea"
+                placeholder="Provide details about your problem. Include what you've tried, what's not working, and what outcome you expect..."
+                required
+                rows="6"
+                style="min-height:140px;"
+              ></textarea>
+              <div class="char-count" id="descCharCount">0 / 20 minimum</div>
+              <span class="form-error" id="descError"></span>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label for="reqCategory" class="form-label">Category</label>
+              <select id="reqCategory" class="form-select" required>
+                <option value="" disabled selected>Select a category</option>
+                <option value="Programming">Programming</option>
+                <option value="Design">Design</option>
+                <option value="Data">Data</option>
+                <option value="DevOps">DevOps</option>
+                <option value="Career">Career</option>
+                <option value="General">General</option>
+              </select>
+              <span class="form-error" id="categoryError"></span>
+            </div>
+
+            <!-- Tags -->
+            <div class="form-group">
+              <label class="form-label">Tags</label>
+              <div class="tags-input-group">
+                <input type="text" class="form-input" id="tagInput" placeholder="Add a tag..." maxlength="30" autocomplete="off">
+                <button type="button" class="btn btn-secondary" id="addTagBtn">Add</button>
+              </div>
+              <div class="tags-display" id="tagsDisplay"></div>
+            </div>
+
+            <!-- Urgency -->
+            <div class="form-group">
+              <label class="form-label">Urgency Level</label>
+              <div class="urgency-options">
+                <label class="urgency-option">
+                  <input type="radio" name="urgency" value="low">
+                  <div class="urgency-option-card">
+                    <div class="urgency-option-icon urgency-low">
+                      <i data-lucide="clock" style="width:16px;height:16px;"></i>
+                    </div>
+                    <span class="urgency-option-label">Low</span>
+                    <span class="urgency-option-desc">No rush, whenever someone can help</span>
+                  </div>
+                </label>
+                <label class="urgency-option">
+                  <input type="radio" name="urgency" value="medium" checked>
+                  <div class="urgency-option-card">
+                    <div class="urgency-option-icon urgency-medium">
+                      <i data-lucide="timer" style="width:16px;height:16px;"></i>
+                    </div>
+                    <span class="urgency-option-label">Medium</span>
+                    <span class="urgency-option-desc">Would appreciate help soon</span>
+                  </div>
+                </label>
+                <label class="urgency-option">
+                  <input type="radio" name="urgency" value="high">
+                  <div class="urgency-option-card">
+                    <div class="urgency-option-icon urgency-high">
+                      <i data-lucide="alert-triangle" style="width:16px;height:16px;"></i>
+                    </div>
+                    <span class="urgency-option-label">High</span>
+                    <span class="urgency-option-desc">Need help quickly</span>
+                  </div>
+                </label>
+                <label class="urgency-option">
+                  <input type="radio" name="urgency" value="critical">
+                  <div class="urgency-option-card">
+                    <div class="urgency-option-icon urgency-critical">
+                      <i data-lucide="siren" style="width:16px;height:16px;"></i>
+                    </div>
+                    <span class="urgency-option-label">Critical</span>
+                    <span class="urgency-option-desc">Urgent, need immediate assistance</span>
+                  </div>
+                </label>
+              </div>
+              <span class="form-error" id="urgencyError"></span>
+            </div>
+
+            <!-- Submit -->
+            <div class="form-submit-area">
+              <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                <span class="btn-text">
+                  <i data-lucide="send" style="width:16px;height:16px;"></i>
+                  Submit Request
+                </span>
+                <span class="btn-loader" hidden>
+                  <i data-lucide="loader-2" class="spinner" style="width:16px;height:16px;"></i>
+                  Submitting...
+                </span>
+              </button>
+              <a href="/explore" class="btn btn-ghost">Cancel</a>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Right: AI Sidebar -->
+        <div class="ai-sidebar">
+
+          <!-- AI Assistant Panel -->
+          <div class="ai-panel">
+            <div class="ai-panel-header">
+              <i data-lucide="sparkles" class="ai-sparkle" style="width:18px;height:18px;"></i>
+              <h3>AI Assistant</h3>
+            </div>
+
+            <button type="button" class="ai-action-btn" id="autoCategorizeBtn">
+              <i data-lucide="wand-2" style="width:14px;height:14px;"></i>
+              Auto-Categorize
+            </button>
+
+            <button type="button" class="ai-action-btn" id="improveDescBtn">
+              <i data-lucide="pen-tool" style="width:14px;height:14px;"></i>
+              Improve Description
+            </button>
+
+            <div class="ai-rewrite-result" id="aiRewriteResult">
+              <p id="aiRewriteText"></p>
+              <button type="button" class="btn btn-primary btn-sm" id="useRewriteBtn">Use This</button>
+            </div>
+
+            <div class="suggested-tags-wrap" id="suggestedTagsWrap" style="display:none;">
+              <div class="suggested-tags-label">Suggested Tags</div>
+              <div class="suggested-tags" id="suggestedTags"></div>
+            </div>
+          </div>
+
+          <!-- Preview Panel -->
+          <div class="preview-panel">
+            <div class="preview-panel-header">
+              <i data-lucide="eye" style="width:16px;height:16px;color:var(--color-text-muted);"></i>
+              <h3>Preview</h3>
+            </div>
+            <div id="previewContent">
+              <div class="preview-empty">
+                Start filling in the form to see a preview of your request.
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // --- Auth Guard ---
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/auth';
+    }
+
+    // --- Mobile Nav Toggle ---
+    const navToggle = document.getElementById('navToggle');
+    const navLinks = document.getElementById('navLinks');
+    if (navToggle) {
+      navToggle.addEventListener('click', () => {
+        navLinks.classList.toggle('active');
+      });
+    }
+
+    // --- Avatar Dropdown ---
+    const navAvatar = document.getElementById('navAvatar');
+    const avatarDropdown = document.getElementById('avatarDropdown');
+    if (navAvatar) {
+      navAvatar.addEventListener('click', (e) => {
+        e.stopPropagation();
+        avatarDropdown.style.display = avatarDropdown.style.display === 'none' ? 'block' : 'none';
+      });
+      document.addEventListener('click', () => {
+        avatarDropdown.style.display = 'none';
+      });
+    }
+
+    // --- Logout ---
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/auth';
+      });
+    }
+
+    // --- Toast ---
+    function showToast(message, type = 'error') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const iconName = type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info';
+      toast.innerHTML = `
+        <i data-lucide="${iconName}" style="width:18px;height:18px;flex-shrink:0;"></i>
+        <span style="flex:1;font-size:0.875rem;">${message}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--color-text-muted);padding:2px;" aria-label="Close">
+          <i data-lucide="x" style="width:14px;height:14px;"></i>
+        </button>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+      const timer = setTimeout(() => removeToast(toast), 5000);
+      toast.querySelector('button').addEventListener('click', () => {
+        clearTimeout(timer);
+        removeToast(toast);
+      });
+    }
+
+    function removeToast(toast) {
+      toast.classList.add('toast-dismiss');
+      toast.addEventListener('animationend', () => toast.remove());
+    }
+
+    // --- Helpers ---
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // --- API Helper ---
+    async function apiFetch(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || `Request failed (${res.status})`);
+      }
+      return res.json();
+    }
+
+    // --- DOM Refs ---
+    const form = document.getElementById('createRequestForm');
+    const titleInput = document.getElementById('reqTitle');
+    const descInput = document.getElementById('reqDescription');
+    const categorySelect = document.getElementById('reqCategory');
+    const tagInput = document.getElementById('tagInput');
+    const addTagBtn = document.getElementById('addTagBtn');
+    const tagsDisplay = document.getElementById('tagsDisplay');
+    const descCharCount = document.getElementById('descCharCount');
+    const submitBtn = document.getElementById('submitBtn');
+    const autoCategorizeBtn = document.getElementById('autoCategorizeBtn');
+    const improveDescBtn = document.getElementById('improveDescBtn');
+    const aiRewriteResult = document.getElementById('aiRewriteResult');
+    const aiRewriteText = document.getElementById('aiRewriteText');
+    const useRewriteBtn = document.getElementById('useRewriteBtn');
+    const suggestedTagsWrap = document.getElementById('suggestedTagsWrap');
+    const suggestedTags = document.getElementById('suggestedTags');
+    const previewContent = document.getElementById('previewContent');
+
+    // --- State ---
+    let tags = [];
+    const MAX_TAGS = 8;
+
+    // --- Validation ---
+    function clearErrors() {
+      form.querySelectorAll('.form-error').forEach(el => el.textContent = '');
+      form.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(el => el.classList.remove('input-error'));
+    }
+
+    function setError(inputId, errorId, message) {
+      const input = document.getElementById(inputId);
+      const error = document.getElementById(errorId);
+      if (input) input.classList.add('input-error');
+      if (error) error.textContent = message;
+    }
+
+    function setLoading(btn, loading) {
+      const text = btn.querySelector('.btn-text');
+      const loader = btn.querySelector('.btn-loader');
+      if (loading) {
+        btn.disabled = true;
+        text.hidden = true;
+        loader.hidden = false;
+        lucide.createIcons();
+      } else {
+        btn.disabled = false;
+        text.hidden = false;
+        loader.hidden = true;
+      }
+    }
+
+    // --- Character Count ---
+    descInput.addEventListener('input', () => {
+      const len = descInput.value.length;
+      const el = descCharCount;
+      if (len < 20) {
+        el.textContent = `${len} / 20 minimum`;
+        el.className = 'char-count warn';
+      } else {
+        el.textContent = `${len} characters`;
+        el.className = 'char-count ok';
+      }
+      updatePreview();
+      generateSuggestedTags();
+    });
+
+    titleInput.addEventListener('input', () => {
+      updatePreview();
+      generateSuggestedTags();
+    });
+
+    categorySelect.addEventListener('change', updatePreview);
+
+    // --- Tag Management ---
+    function addTag(value) {
+      const tag = value.trim().toLowerCase().replace(/[^a-z0-9\-_. ]/g, '');
+      if (!tag || tags.includes(tag) || tags.length >= MAX_TAGS) return;
+      tags.push(tag);
+      renderTags();
+      updatePreview();
+    }
+
+    function removeTag(tag) {
+      tags = tags.filter(t => t !== tag);
+      renderTags();
+      updatePreview();
+    }
+
+    function renderTags() {
+      tagsDisplay.innerHTML = tags.map(t => `
+        <span class="tag-removable">
+          ${escapeHtml(t)}
+          <button type="button" class="tag-remove-btn" data-tag="${escapeHtml(t)}" aria-label="Remove tag">
+            <i data-lucide="x" style="width:12px;height:12px;"></i>
+          </button>
+        </span>
+      `).join('');
+
+      tagsDisplay.querySelectorAll('.tag-remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => removeTag(btn.dataset.tag));
+      });
+
+      lucide.createIcons();
+    }
+
+    addTagBtn.addEventListener('click', () => {
+      addTag(tagInput.value);
+      tagInput.value = '';
+      tagInput.focus();
+    });
+
+    tagInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addTag(tagInput.value);
+        tagInput.value = '';
+      }
+    });
+
+    // --- AI: Auto-Categorize ---
+    autoCategorizeBtn.addEventListener('click', () => {
+      const title = titleInput.value.toLowerCase();
+      const desc = descInput.value.toLowerCase();
+      const combined = title + ' ' + desc;
+
+      if (!combined.trim()) {
+        showToast('Please enter a title or description first', 'error');
+        return;
+      }
+
+      autoCategorizeBtn.disabled = true;
+      autoCategorizeBtn.innerHTML = `<i data-lucide="loader-2" class="spinner" style="width:14px;height:14px;"></i> Analyzing...`;
+      lucide.createIcons();
+
+      // Simulate AI analysis with keyword matching
+      setTimeout(() => {
+        let category = 'General';
+
+        const keywords = {
+          Programming: ['code', 'coding', 'programming', 'javascript', 'python', 'react', 'node', 'api', 'bug', 'error', 'function', 'variable', 'algorithm', 'database', 'sql', 'html', 'css', 'java', 'c++', 'typescript', 'angular', 'vue', 'backend', 'frontend', 'fullstack', 'framework', 'library', 'debug', 'compile', 'syntax', 'git', 'github'],
+          Design: ['design', 'ui', 'ux', 'figma', 'sketch', 'prototype', 'wireframe', 'layout', 'color', 'typography', 'logo', 'branding', 'illustration', 'photoshop', 'illustrator', 'responsive', 'mockup', 'visual', 'graphic', 'animation'],
+          Data: ['data', 'analytics', 'machine learning', 'ml', 'ai', 'model', 'dataset', 'pandas', 'numpy', 'tensorflow', 'statistics', 'visualization', 'chart', 'dashboard', 'scraping', 'etl', 'pipeline', 'bigdata', 'deep learning', 'neural network'],
+          DevOps: ['devops', 'docker', 'kubernetes', 'ci/cd', 'deploy', 'deployment', 'aws', 'azure', 'gcp', 'cloud', 'server', 'linux', 'nginx', 'terraform', 'ansible', 'monitoring', 'pipeline', 'infrastructure', 'container', 'microservice'],
+          Career: ['career', 'job', 'resume', 'interview', 'portfolio', 'salary', 'promotion', 'mentor', 'networking', 'skill', 'certification', 'freelance', 'remote', 'internship', 'hiring', 'leadership', 'transition']
+        };
+
+        let maxScore = 0;
+        for (const [cat, words] of Object.entries(keywords)) {
+          const score = words.filter(w => combined.includes(w)).length;
+          if (score > maxScore) {
+            maxScore = score;
+            category = cat;
+          }
+        }
+
+        categorySelect.value = category;
+        updatePreview();
+
+        autoCategorizeBtn.disabled = false;
+        autoCategorizeBtn.innerHTML = `<i data-lucide="check" style="width:14px;height:14px;color:var(--color-success);"></i> Categorized: ${category}`;
+        lucide.createIcons();
+
+        setTimeout(() => {
+          autoCategorizeBtn.innerHTML = `<i data-lucide="wand-2" style="width:14px;height:14px;"></i> Auto-Categorize`;
+          lucide.createIcons();
+        }, 2500);
+
+        showToast(`Category set to "${category}"`, 'success');
+      }, 800);
+    });
+
+    // --- AI: Suggested Tags ---
+    function generateSuggestedTags() {
+      const title = titleInput.value.toLowerCase();
+      const desc = descInput.value.toLowerCase();
+      const combined = title + ' ' + desc;
+
+      if (combined.trim().length < 10) {
+        suggestedTagsWrap.style.display = 'none';
+        return;
+      }
+
+      // Extract meaningful words (3+ chars, not stop words)
+      const stopWords = new Set(['the', 'and', 'for', 'are', 'but', 'not', 'you', 'all', 'can', 'had', 'her', 'was', 'one', 'our', 'out', 'has', 'have', 'been', 'some', 'when', 'what', 'how', 'who', 'its', 'this', 'that', 'with', 'from', 'they', 'will', 'each', 'make', 'like', 'just', 'help', 'need', 'want', 'please', 'would', 'could', 'should', 'into', 'about', 'more', 'than', 'them', 'then', 'only', 'come', 'also', 'over', 'such', 'other', 'very', 'after', 'know', 'most', 'been', 'does', 'doing', 'trying']);
+
+      const words = combined.match(/[a-z][a-z0-9+#.]*[a-z0-9+#]|[a-z]{3,}/g) || [];
+      const wordFreq = {};
+      words.forEach(w => {
+        if (w.length >= 3 && !stopWords.has(w)) {
+          wordFreq[w] = (wordFreq[w] || 0) + 1;
+        }
+      });
+
+      const sorted = Object.entries(wordFreq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8)
+        .map(e => e[0])
+        .filter(w => !tags.includes(w));
+
+      if (sorted.length === 0) {
+        suggestedTagsWrap.style.display = 'none';
+        return;
+      }
+
+      suggestedTagsWrap.style.display = 'block';
+      suggestedTags.innerHTML = sorted.map(t => `
+        <button type="button" class="suggested-tag" data-tag="${escapeHtml(t)}">
+          <i data-lucide="plus" style="width:10px;height:10px;"></i>
+          ${escapeHtml(t)}
+        </button>
+      `).join('');
+
+      suggestedTags.querySelectorAll('.suggested-tag').forEach(btn => {
+        btn.addEventListener('click', () => {
+          addTag(btn.dataset.tag);
+          btn.remove();
+          if (suggestedTags.children.length === 0) {
+            suggestedTagsWrap.style.display = 'none';
+          }
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    // --- AI: Improve Description ---
+    improveDescBtn.addEventListener('click', async () => {
+      const desc = descInput.value.trim();
+      if (!desc || desc.length < 10) {
+        showToast('Please write a description first (at least 10 characters)', 'error');
+        return;
+      }
+
+      improveDescBtn.disabled = true;
+      improveDescBtn.innerHTML = `<i data-lucide="loader-2" class="spinner" style="width:14px;height:14px;"></i> Improving...`;
+      lucide.createIcons();
+
+      try {
+        const data = await apiFetch('/api/ai/rewrite', {
+          method: 'POST',
+          body: JSON.stringify({ text: desc, title: titleInput.value.trim() })
+        });
+
+        const improved = data.rewritten || data.text || data.result || '';
+        if (improved) {
+          aiRewriteText.textContent = improved;
+          aiRewriteResult.style.display = 'block';
+        } else {
+          showToast('Could not generate improvement', 'error');
+        }
+      } catch (err) {
+        // Fallback: client-side enhancement
+        const enhanced = clientSideImprove(desc);
+        aiRewriteText.textContent = enhanced;
+        aiRewriteResult.style.display = 'block';
+      } finally {
+        improveDescBtn.disabled = false;
+        improveDescBtn.innerHTML = `<i data-lucide="pen-tool" style="width:14px;height:14px;"></i> Improve Description`;
+        lucide.createIcons();
+      }
+    });
+
+    // Client-side fallback for description improvement
+    function clientSideImprove(text) {
+      // Basic improvement: capitalize first letter, ensure period at end, clean up spacing
+      let improved = text.trim();
+      improved = improved.charAt(0).toUpperCase() + improved.slice(1);
+
+      // Add structure if the text is a single block
+      if (!improved.includes('\n') && improved.length > 50) {
+        const sentences = improved.match(/[^.!?]+[.!?]+/g) || [improved];
+        if (sentences.length >= 3) {
+          const mid = Math.floor(sentences.length / 2);
+          const problem = sentences.slice(0, mid).join('').trim();
+          const details = sentences.slice(mid).join('').trim();
+          improved = `Problem:\n${problem}\n\nDetails:\n${details}`;
+        }
+      }
+
+      if (!/[.!?]$/.test(improved)) {
+        improved += '.';
+      }
+
+      return improved;
+    }
+
+    // Use improved description
+    useRewriteBtn.addEventListener('click', () => {
+      descInput.value = aiRewriteText.textContent;
+      aiRewriteResult.style.display = 'none';
+
+      // Update char count
+      const len = descInput.value.length;
+      if (len < 20) {
+        descCharCount.textContent = `${len} / 20 minimum`;
+        descCharCount.className = 'char-count warn';
+      } else {
+        descCharCount.textContent = `${len} characters`;
+        descCharCount.className = 'char-count ok';
+      }
+
+      updatePreview();
+      showToast('Description updated', 'success');
+    });
+
+    // --- Preview ---
+    function updatePreview() {
+      const title = titleInput.value.trim();
+      const desc = descInput.value.trim();
+      const category = categorySelect.value;
+      const urgencyEl = document.querySelector('input[name="urgency"]:checked');
+      const urgency = urgencyEl ? urgencyEl.value : 'medium';
+
+      if (!title && !desc) {
+        previewContent.innerHTML = `
+          <div class="preview-empty">
+            Start filling in the form to see a preview of your request.
+          </div>
+        `;
+        return;
+      }
+
+      const urgencyMap = {
+        low: { class: 'badge-success', label: 'Low' },
+        medium: { class: 'badge-warning', label: 'Medium' },
+        high: { class: 'badge-danger', label: 'High' },
+        critical: { class: 'badge-danger', label: 'Critical' }
+      };
+      const urgencyInfo = urgencyMap[urgency] || urgencyMap.medium;
+
+      const tagsHtml = tags.length > 0
+        ? `<div class="preview-tags">${tags.map(t => `<span class="tag tag-sm">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+
+      previewContent.innerHTML = `
+        <div class="preview-card">
+          ${category ? `<div class="preview-category"><span class="tag tag-sm">${escapeHtml(category)}</span></div>` : ''}
+          <div class="preview-title">${escapeHtml(title || 'Untitled Request')}</div>
+          ${desc ? `<div class="preview-desc">${escapeHtml(desc)}</div>` : ''}
+          ${tagsHtml}
+          <div class="preview-urgency">
+            <span class="badge ${urgencyInfo.class}">${urgencyInfo.label} Urgency</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Listen to urgency changes for preview
+    document.querySelectorAll('input[name="urgency"]').forEach(radio => {
+      radio.addEventListener('change', updatePreview);
+    });
+
+    // --- Form Submission ---
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      const title = titleInput.value.trim();
+      const description = descInput.value.trim();
+      const category = categorySelect.value;
+      const urgencyEl = document.querySelector('input[name="urgency"]:checked');
+      const urgency = urgencyEl ? urgencyEl.value : '';
+
+      let valid = true;
+
+      if (!title) {
+        setError('reqTitle', 'titleError', 'Title is required');
+        valid = false;
+      }
+
+      if (!description) {
+        setError('reqDescription', 'descError', 'Description is required');
+        valid = false;
+      } else if (description.length < 20) {
+        setError('reqDescription', 'descError', 'Description must be at least 20 characters');
+        valid = false;
+      }
+
+      if (!category) {
+        setError('reqCategory', 'categoryError', 'Please select a category');
+        valid = false;
+      }
+
+      if (!urgency) {
+        document.getElementById('urgencyError').textContent = 'Please select an urgency level';
+        valid = false;
+      }
+
+      if (!valid) return;
+
+      setLoading(submitBtn, true);
+
+      try {
+        const data = await apiFetch('/api/requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            title,
+            description,
+            category,
+            tags,
+            urgency
+          })
+        });
+
+        const newId = data._id || data.id || data.request?._id || data.request?.id;
+        showToast('Request created successfully!', 'success');
+
+        setTimeout(() => {
+          window.location.href = newId ? `/request/${newId}` : '/explore';
+        }, 600);
+
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setLoading(submitBtn, false);
+      }
+    });
+
+    // --- Fetch Notification Count ---
+    async function loadNotifCount() {
+      try {
+        const data = await apiFetch('/api/notifications?limit=1');
+        const unreadCount = data.unreadCount || 0;
+        const badge = document.getElementById('navNotifCount');
+        if (unreadCount > 0) {
+          badge.style.display = 'flex';
+          badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
+        }
+      } catch (e) { /* silent */ }
+    }
+
+    // --- Init ---
+    loadNotifCount();
+  </script>
+
+</body>
+</html>
