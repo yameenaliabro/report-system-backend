@@ -726,6 +726,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/resolve-avatar.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();
@@ -901,7 +902,6 @@
       const id = req._id || req.id;
       const authorId = req.author?._id || req.author?.id || req.authorId;
       const authorName = req.author?.name || req.authorName || 'Anonymous';
-      const authorAvatar = req.author?.avatar || '';
       const isAuthor = currentUser && (currentUser._id === authorId || currentUser.id === authorId);
       const helpers = req.helpers || [];
       const helperIds = helpers.map(h => h._id || h.id || h);
@@ -922,9 +922,7 @@
       `;
 
       // Meta Info
-      const avatarContent = authorAvatar
-        ? `<span style="font-size:1rem;">${authorAvatar}</span>`
-        : `<i data-lucide="user" style="width:14px;height:14px;"></i>`;
+      const avatarContent = `<span style="font-size:1rem;">${resolveAvatarDisplay(req.author?.avatar, authorName)}</span>`;
 
       document.getElementById('requestMeta').innerHTML = `
         <a href="/profile/${authorId}" class="meta-author">
@@ -1017,10 +1015,7 @@
       container.innerHTML = helpers.map(h => {
         const helperId = h._id || h.id || h;
         const name = h.name || 'Helper';
-        const avatar = h.avatar || '';
-        const avatarContent = avatar
-          ? `<span style="font-size:1rem;">${avatar}</span>`
-          : `<i data-lucide="user" style="width:14px;height:14px;"></i>`;
+        const avatarContent = `<span style="font-size:1rem;">${resolveAvatarDisplay(h.avatar, name)}</span>`;
 
         return `
           <div class="helper-item">
@@ -1196,10 +1191,7 @@
               ${suggestedHelpers.map(h => {
                 const hId = h._id || h.id;
                 const hName = h.name || 'User';
-                const hAvatar = h.avatar || '';
-                const avatarContent = hAvatar
-                  ? `<span style="font-size:0.875rem;">${hAvatar}</span>`
-                  : `<i data-lucide="user" style="width:12px;height:12px;"></i>`;
+                const avatarContent = `<span style="font-size:0.875rem;">${resolveAvatarDisplay(h.avatar, hName)}</span>`;
                 return `
                   <div class="suggestion-helper">
                     <div class="suggestion-helper-info">

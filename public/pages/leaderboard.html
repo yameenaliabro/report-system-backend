@@ -670,6 +670,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/resolve-avatar.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();
@@ -784,10 +785,8 @@
           <div class="top3-grid">
             ${ordered.map(({ user, rank }) => {
               const id = user._id || user.id;
-              const avatar = user.avatar || '';
-              const avatarContent = avatar
-                ? `<span>${avatar}</span>`
-                : `<i data-lucide="user" style="width:24px;height:24px;color:${colorMap[rank]};"></i>`;
+              const disp = resolveAvatarDisplay(user.avatar, user.name);
+              const avatarContent = `<span>${disp}</span>`;
               return `
                 <div class="top3-card rank-${rank}">
                   <div class="top3-medal">${medals[rank]}</div>
@@ -824,10 +823,8 @@
         const rank = index + 1;
         const id = user._id || user.id;
         const isCurrentUser = id === currentUserId;
-        const avatar = user.avatar || '';
-        const avatarContent = avatar
-          ? `<span style="font-size:1rem;">${avatar}</span>`
-          : `<i data-lucide="user" style="width:16px;height:16px;color:var(--color-primary);"></i>`;
+        const disp = resolveAvatarDisplay(user.avatar, user.name);
+        const avatarContent = `<span style="font-size:1rem;">${disp}</span>`;
         const rankDisplay = rankEmojis[rank] || rank;
         const trustScore = user.trustScore ?? 0;
         const trustColor = trustScore >= 80 ? 'var(--color-success)' : trustScore >= 50 ? 'var(--color-warning)' : 'var(--color-danger)';
@@ -944,13 +941,7 @@
         if (currentUser) {
           updateYourRanking(users, currentUser);
 
-          // Update nav avatar
-          if (currentUser.avatar) {
-            const navAv = document.getElementById('navAvatar');
-            navAv.innerHTML = '';
-            navAv.textContent = currentUser.avatar;
-            navAv.style.fontSize = '1.25rem';
-          }
+          applyNavAvatar(document.getElementById('navAvatar'), currentUser.avatar, currentUser.name);
         }
       } catch (err) {
         showToast('Failed to load leaderboard data', 'error');

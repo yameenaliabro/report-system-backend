@@ -762,6 +762,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/resolve-avatar.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();
@@ -906,13 +907,7 @@
           return null;
         }
 
-        // Update nav avatar
-        if (user.avatar) {
-          const navAv = document.getElementById('navAvatar');
-          navAv.innerHTML = '';
-          navAv.textContent = user.avatar;
-          navAv.style.fontSize = '1.25rem';
-        }
+        applyNavAvatar(document.getElementById('navAvatar'), user.avatar, user.name);
 
         return user;
       } catch (err) {
@@ -1085,8 +1080,8 @@
         <tr data-id="${user._id || user.id}">
           <td class="title-cell">
             <span style="display:flex;align-items:center;gap:0.5rem;">
-              <span style="width:28px;height:28px;border-radius:50%;background:var(--color-primary-alpha);display:inline-flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;">
-                ${user.avatar || (user.name ? user.name.charAt(0).toUpperCase() : '?')}
+              <span style="width:28px;height:28px;border-radius:50%;background:var(--color-primary-alpha);display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;flex-shrink:0;">
+                ${resolveAvatarDisplay(user.avatar, user.name)}
               </span>
               ${escapeHtml(user.name || 'Anonymous')}
             </span>

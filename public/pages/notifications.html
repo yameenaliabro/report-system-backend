@@ -329,6 +329,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/resolve-avatar.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();
@@ -593,12 +594,7 @@
       try {
         const data = await apiFetch('/api/auth/me');
         const user = data.user || data;
-        if (user.avatar) {
-          const navAv = document.getElementById('navAvatar');
-          navAv.innerHTML = '';
-          navAv.textContent = user.avatar;
-          navAv.style.fontSize = '1.25rem';
-        }
+        applyNavAvatar(document.getElementById('navAvatar'), user.avatar, user.name);
       } catch (err) { /* silent */ }
     }
 

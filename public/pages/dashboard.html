@@ -431,6 +431,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/resolve-avatar.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();
@@ -581,19 +582,13 @@
         const name = user.name || 'User';
         document.getElementById('welcomeHeading').textContent = `Welcome back, ${name}!`;
 
-        // Update nav avatar if user has an avatar emoji
-        if (user.avatar) {
-          const navAv = document.getElementById('navAvatar');
-          navAv.innerHTML = '';
-          navAv.textContent = user.avatar;
-          navAv.style.fontSize = '1.25rem';
-        }
+        applyNavAvatar(document.getElementById('navAvatar'), user.avatar, user.name);
       } catch (err) {
-        // Fallback to localStorage
         try {
           const storedUser = JSON.parse(localStorage.getItem('user'));
           if (storedUser && storedUser.name) {
             document.getElementById('welcomeHeading').textContent = `Welcome back, ${storedUser.name}!`;
+            applyNavAvatar(document.getElementById('navAvatar'), storedUser.avatar, storedUser.name);
           }
         } catch (e) { /* silent */ }
       }

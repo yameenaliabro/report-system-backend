@@ -536,6 +536,7 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="/js/resolve-avatar.js"></script>
   <script>
     // Initialize Lucide icons
     lucide.createIcons();
@@ -714,16 +715,14 @@
       const id = req._id || req.id;
       const tags = req.tags || [];
       const authorName = req.author?.name || req.authorName || 'Anonymous';
-      const authorAvatar = req.author?.avatar || '';
+      const authorAvatar = resolveAvatarDisplay(req.author?.avatar, authorName);
       const helperCount = req.helpersCount ?? req.helpers?.length ?? 0;
 
       const tagsHtml = tags.length > 0
         ? `<div class="request-tags">${tags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>`
         : '';
 
-      const avatarContent = authorAvatar
-        ? `<span style="font-size:1rem;">${authorAvatar}</span>`
-        : `<i data-lucide="user" style="width:12px;height:12px;"></i>`;
+      const avatarContent = `<span style="font-size:1rem;">${authorAvatar}</span>`;
 
       return `
         <div class="request-card-explore ${urgencyBorderClass(req.urgency)}">
